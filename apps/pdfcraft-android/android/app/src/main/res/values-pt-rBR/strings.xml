@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="open_with">Abrir no PdfCraft</string>
     <string name="common_ok">OK</string>
@@ -178,7 +178,7 @@
     <string name="home_scan_folder_downloads">Downloads</string>
     <string name="home_scan_folder_reset">Salvar digitalizações em Downloads</string>
     <string name="home_section_about">Sobre</string>
-    <string name="home_version">Versão %1$s (mecanismo %2$s)</string>
+    <string name="home_version">Versão %1$s</string>
     <string name="home_version_copied">Versão copiada</string>
     <string name="home_section_legal">Informações legais</string>
     <string name="home_licences">Licenças de código aberto</string>

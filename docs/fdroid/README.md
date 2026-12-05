@@ -30,7 +30,7 @@ a local checkout don't matter.
 
 ## A release
 
-1. Set `pdfcraft.version` and `pdfcraft.versionCode` in
+1. Set `pdfcraft.version` and `pdfcraft.androidBuild` in
    `apps/pdfcraft-android/android/gradle.properties` (the build checks they agree: the code is
    `((major·100 + minor)·100 + patch)·100 + (pre-release number, or 99)`, e.g. 0.0.2-beta → 201).
 2. Add `fastlane/metadata/android/en-US/changelogs/<code>2.txt` (at most 500 characters).

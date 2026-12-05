@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!--
   PdfCraft's Arabic translation. The English original is values/strings.xml.
   Resource names and format arguments follow the upstream English catalog.
@@ -195,7 +195,7 @@
     <string name="home_scan_folder_downloads">التنزيلات</string>
     <string name="home_scan_folder_reset">حفظ عمليات المسح الضوئي في التنزيلات</string>
     <string name="home_section_about">حول التطبيق</string>
-    <string name="home_version">الإصدار %1$s (المحرك %2$s)</string>
+    <string name="home_version">الإصدار %1$s</string>
     <string name="home_version_copied">تم نسخ الإصدار</string>
     <string name="home_section_legal">معلومات قانونية</string>
     <string name="home_licences">تراخيص المصادر المفتوحة</string>

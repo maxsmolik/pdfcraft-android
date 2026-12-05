@@ -442,7 +442,8 @@ private fun About(vm: AppViewModel) {
     val clipboard = LocalClipboardManager.current
     val uri = LocalUriHandler.current
     Section(stringResource(R.string.home_section_about))
-    val version = stringResource(R.string.home_version, vm.appVersion, io.github.artcraftandroid.pdfcraft.core.engineVersion())
+    // versionName is already "<pdfcraft> (<androidBuild>)"; engine matches Cargo when synced
+    val version = stringResource(R.string.home_version, vm.appVersion)
     val copied = stringResource(R.string.home_version_copied)
     Text(
         version, color = c.text, fontSize = 16.sp,

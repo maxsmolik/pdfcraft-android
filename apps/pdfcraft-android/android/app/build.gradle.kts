@@ -13,35 +13,40 @@ val rustAbis: List<String> =
     providers.gradleProperty("pdfcraft.abis").getOrElse("arm64-v8a,x86_64").split(',').map { it.trim() }.filter { it.isNotEmpty() }
 val minApi = 29
 
-// The app's version: gradle.properties' pdfcraft.version, or the version tag's when the release
-// workflow builds a release. The version code follows from it (0.0.1-beta → 101, 0.0.1-beta.2 →
-// 102, 0.0.1 → 199, 0.1.0-beta → 10001), so a pre-release comes before its release and every
-// release before the next version's pre-releases; times ten plus the ABI of a one-ABI build
-// (armeabi-v7a 1, arm64-v8a 2, x86_64 3; 0 for several), so each APK of a release has its own code
-// (F-Droid needs that).
-val appVersion: String = providers.gradleProperty("pdfcraft.version").get()
-val appVersionCode: Int = run {
-    val m = requireNotNull(Regex("""(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z-]+?(\.(\d+))?)?""").matchEntire(appVersion)) {
-        "pdfcraft.version $appVersion is not a version like 1.2.3, 1.2.3-beta or 1.2.3-beta.4"
-    }
-    val (major, minor, patch) = m.groupValues.subList(1, 4).map { it.toInt() }
-    val pre = if (m.groupValues[4].isEmpty()) null else m.groupValues[6].toIntOrNull() ?: 1
-    require(minor < 100 && patch < 100 && (pre ?: 1) in 1..98) {
-        "pdfcraft.version $appVersion: minor and patch must be under 100, and a pre-release's number 1 to 98"
-    }
-    val base = ((major * 100 + minor) * 100 + patch) * 100 + (pre ?: 99)
-    providers.gradleProperty("pdfcraft.versionCode").orNull?.let { listed ->
-        require(listed.trim().toIntOrNull() == base) {
-            "gradle.properties: pdfcraft.versionCode=$listed, but version $appVersion's is $base (set both before tagging)"
+// User-facing version: PdfCraft workspace semver from gradle.properties' pdfcraft.version
+// (kept aligned with root Cargo.toml), plus the Android build number in parentheses —
+// e.g. 0.18.1 (1). versionCode is androidBuild * 10 + ABI digit (armeabi-v7a 1, arm64-v8a 2,
+// x86_64 3; 0 for multi-ABI), so each single-ABI APK of a release has its own code.
+val pdfcraftVersion: String = providers.gradleProperty("pdfcraft.version").get()
+val androidBuild: Int = providers.gradleProperty("pdfcraft.androidBuild").get().toInt().also {
+    require(it in 1..1_000_000_000) { "pdfcraft.androidBuild must be a positive integer" }
+}
+require(Regex("""\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?""").matchEntire(pdfcraftVersion) != null) {
+    "pdfcraft.version $pdfcraftVersion is not a semver like 1.2.3 or 1.2.3-beta.1"
+}
+// Prefer Cargo.toml [workspace.package] version when present so a missed gradle bump fails loudly.
+run {
+    val cargoToml = File(cargoWorkspaceDir, "Cargo.toml")
+    if (cargoToml.isFile) {
+        val block = Regex("""(?s)\[workspace\.package\](.*?)(\n\[|\z)""").find(cargoToml.readText())?.groupValues?.get(1)
+        val cargoVer = block?.let { Regex("""(?m)^version\s*=\s*"([^"]+)"""").find(it)?.groupValues?.get(1) }
+        if (cargoVer != null && cargoVer != pdfcraftVersion) {
+            throw GradleException(
+                "pdfcraft.version=$pdfcraftVersion but Cargo.toml [workspace.package] version=$cargoVer; " +
+                    "set them equal after scripts/sync-from-pdfcraft (or bump androidBuild only).",
+            )
         }
     }
+}
+val appVersion: String = "$pdfcraftVersion ($androidBuild)"
+val appVersionCode: Int = run {
     val abi = when (rustAbis.singleOrNull()) {
         "armeabi-v7a" -> 1
         "arm64-v8a" -> 2
         "x86_64" -> 3
         else -> 0
     }
-    base * 10 + abi
+    androidBuild * 10 + abi
 }
 
 // The release key, when the build is given one (the release workflow passes it from the repository's
@@ -236,7 +241,7 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "io.github.artcraftandroid.pdfcraft"
+        applicationId = "com.smcode.pdf"
         minSdk = minApi
         targetSdk = 36
         versionCode = appVersionCode
