@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!--
   PdfCraft's text, in Spanish (Spain). The English original is values/strings.xml.
 
@@ -245,7 +245,7 @@
     <!-- Settings: About PdfCraft -->
     <string name="home_section_about">Acerca de</string>
     <!-- %1$s is the app's version, %2$s the engine's version -->
-    <string name="home_version">Versión %1$s (motor %2$s)</string>
+    <string name="home_version">Versión %1$s</string>
     <string name="home_version_copied">Versión copiada</string>
     <string name="home_section_legal">Legal</string>
     <!-- Also the title of the licences screen -->

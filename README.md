@@ -6,7 +6,8 @@
 
 <p align="center">
   <b>An Android native open-source PDF reader and editor written in Rust, built on the same engine as the desktop app, <a href="https://github.com/storytold/pdfcraft">PdfCraft</a>, with a Kotlin/Jetpack Compose UI.</b><br>
-  Many credits to the original maintainers, <a href="https://github.com/storytold">storytold</a>.
+  Application id <code>com.smcode.pdf</code>. Version string is PdfCraft semver plus the Android build, e.g. <code>0.18.1 (1)</code>. Tablets (≥600dp) use a side navigation rail; phones keep the bottom tabs. Refresh the engine with <code>scripts/sync-from-pdfcraft</code> (see docs).<br>
+  Many credits to the original maintainers, <a href="https://github.com/storytold">storytold</a>, and the Android port lineage.
 </p>
 
 <p align="center">

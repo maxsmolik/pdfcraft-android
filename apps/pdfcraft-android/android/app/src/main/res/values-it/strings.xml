@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!--
   Traduzione italiana completa di PdfCraft.
 
@@ -244,7 +244,7 @@
     <!-- Informazioni su PdfCraft -->
 
     <string name="home_section_about">Informazioni</string>
-    <string name="home_version">Versione %1$s (motore %2$s)</string>
+    <string name="home_version">Versione %1$s</string>
     <string name="home_version_copied">Versione copiata</string>
     <string name="home_section_legal">Informazioni legali</string>
     <string name="home_licences">Licenze open source</string>

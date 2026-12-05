@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -98,21 +99,83 @@ data class FileRow(
     val open: () -> Unit,
 )
 
-/** The app outside the viewer: the current tab's screen over the bottom bar. */
+/** Tablet / large-screen breakpoint (same 600dp used for two-page view). */
+private const val TabletMinSwDp = 600
+
+/** The app outside the viewer: phone bottom tabs, or a tablet side rail (desktop-like chrome). */
 @Composable
 fun HomeRoot(vm: AppViewModel, onBrowse: () -> Unit) {
     val c = pdfColors
+    val tablet = LocalConfiguration.current.smallestScreenWidthDp >= TabletMinSwDp
     // Home and its tabs sit on the reference's home background: white, or black in dark mode
-    Column(Modifier.fillMaxSize().background(c.home)) {
-        Box(Modifier.weight(1f)) {
-            when (vm.homeTab) {
-                HomeTab.Home -> HomeTabScreen(vm, onBrowse)
-                HomeTab.Files -> FilesTab(vm, onBrowse)
-                HomeTab.Tools -> ToolsTab(vm)
-                HomeTab.Search -> SearchTab(vm)
+    if (tablet) {
+        Row(Modifier.fillMaxSize().background(c.home)) {
+            SideNav(vm.homeTab) { vm.homeTab = it }
+            Box(Modifier.weight(1f).fillMaxSize()) {
+                HomeTabBody(vm, onBrowse)
             }
         }
-        BottomNav(vm.homeTab) { vm.homeTab = it }
+    } else {
+        Column(Modifier.fillMaxSize().background(c.home)) {
+            Box(Modifier.weight(1f)) {
+                HomeTabBody(vm, onBrowse)
+            }
+            BottomNav(vm.homeTab) { vm.homeTab = it }
+        }
+    }
+}
+
+@Composable
+private fun HomeTabBody(vm: AppViewModel, onBrowse: () -> Unit) {
+    when (vm.homeTab) {
+        HomeTab.Home -> HomeTabScreen(vm, onBrowse)
+        HomeTab.Files -> FilesTab(vm, onBrowse)
+        HomeTab.Tools -> ToolsTab(vm)
+        HomeTab.Search -> SearchTab(vm)
+    }
+}
+
+@Composable
+private fun tabIcon(tab: HomeTab): ImageVector = when (tab) {
+    HomeTab.Home -> LucideIcons.House
+    HomeTab.Files -> LucideIcons.Folder
+    HomeTab.Tools -> LucideIcons.LayoutGrid
+    HomeTab.Search -> LucideIcons.Search
+}
+
+/** Side rail for tablets / wide windows: permanent destinations like a desktop app shell. */
+@Composable
+private fun SideNav(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
+    val c = pdfColors
+    Column(
+        Modifier
+            .width(88.dp)
+            .fillMaxSize()
+            .background(c.home)
+            .drawBehind { drawLine(c.divider, Offset(size.width, 0f), Offset(size.width, size.height), 1.dp.toPx()) }
+            .safeTopPadding()
+            .padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        for (t in HomeTab.entries) {
+            val tint = if (t == selected) c.toolAccent else c.icon
+            val label = stringResource(t.label)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 6.dp)
+                    .clickable(role = Role.Tab) { onSelect(t) }
+                    .semantics { contentDescription = label }
+                    .padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(tabIcon(t), null, tint = tint, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.height(6.dp))
+                Text(label, color = tint, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
 }
 
@@ -123,12 +186,6 @@ private fun BottomNav(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
     Column(Modifier.fillMaxWidth().background(c.home).drawBehind { drawLine(c.divider, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }) {
         Row(Modifier.fillMaxWidth().height(61.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             for (t in HomeTab.entries) {
-                val icon = when (t) {
-                    HomeTab.Home -> LucideIcons.House
-                    HomeTab.Files -> LucideIcons.Folder
-                    HomeTab.Tools -> LucideIcons.LayoutGrid
-                    HomeTab.Search -> LucideIcons.Search
-                }
                 val tint = if (t == selected) c.toolAccent else c.icon
                 val label = stringResource(t.label)
                 Column(
@@ -136,7 +193,7 @@ private fun BottomNav(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+                    Icon(tabIcon(t), null, tint = tint, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.height(5.dp))
                     Text(label, color = tint, fontSize = 11.sp)
                 }

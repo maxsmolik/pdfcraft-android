@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="open_with">Otvoriť v PdfCraft</string>
     <string name="common_ok">OK</string>
@@ -184,7 +184,7 @@
     <string name="home_scan_folder_downloads">Stiahnuté</string>
     <string name="home_scan_folder_reset">Ukladať skeny do priečinka Stiahnuté</string>
     <string name="home_section_about">O aplikácii</string>
-    <string name="home_version">Verzia %1$s, jadro %2$s</string>
+    <string name="home_version">Verzia %1$s</string>
     <string name="home_version_copied">Verzia skopírovaná</string>
     <string name="home_section_legal">Právne informácie</string>
     <string name="home_licences">Licencie open-source</string>
