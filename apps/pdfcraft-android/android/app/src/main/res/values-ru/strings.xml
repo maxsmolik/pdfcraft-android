@@ -261,7 +261,7 @@
     <string name="home_source_code">Исходный код</string>
     <string name="home_engine">Движок PdfCraft</string>
     <!-- Keep the licence names (MIT, Apache-2.0) and the trademark notice -->
-    <string name="home_legal_notice">На базе PdfCraft (движок на Rust) и bearcraft-studios/pdfcraft-android. Лицензия: MIT или Apache-2.0.\nНе связано с Adobe; Acrobat — товарный знак Adobe Inc.</string>
+    <string name="home_legal_notice">На базе PdfCraft (движок на Rust) и bearcraft-studios/pdfcraft-android с пользовательскими доработками интерфейса. Лицензия: MIT или Apache-2.0.\nНе связано с Adobe; Acrobat — товарный знак Adobe Inc.</string>
 
     <!-- Tool screens: Compress PDF -->
     <string name="tools_compress_action">Сжать</string>

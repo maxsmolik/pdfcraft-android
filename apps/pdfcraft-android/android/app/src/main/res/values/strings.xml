@@ -264,7 +264,7 @@
     <string name="home_source_code">Source code</string>
     <string name="home_engine">PdfCraft engine</string>
     <!-- Keep the licence names (MIT, Apache-2.0) and the trademark notice -->
-    <string name="home_legal_notice">Based on PdfCraft (Rust engine) and bearcraft-studios/pdfcraft-android. License: MIT or Apache-2.0.\nNot affiliated with Adobe; Acrobat is a trademark of Adobe Inc.</string>
+    <string name="home_legal_notice">Based on PdfCraft (Rust engine) and bearcraft-studios/pdfcraft-android with custom UI modifications. License: MIT or Apache-2.0.\nNot affiliated with Adobe; Acrobat is a trademark of Adobe Inc.</string>
 
     <!-- Tool screens: Compress PDF -->
     <string name="tools_compress_action">Compress</string>
