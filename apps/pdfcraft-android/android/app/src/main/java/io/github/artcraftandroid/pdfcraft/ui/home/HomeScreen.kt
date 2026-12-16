@@ -230,7 +230,7 @@ private fun HomeTabScreen(vm: AppViewModel, onBrowse: () -> Unit) {
                 Box(
                     Modifier.size(40.dp).clip(CircleShape).background(c.surfaceRaised).clickable { vm.settingsOpen = true }.semantics { contentDescription = settingsLabel },
                     contentAlignment = Alignment.Center,
-                ) { Icon(LucideIcons.UserRound, null, tint = c.icon, modifier = Modifier.size(22.dp)) }
+                ) { Icon(LucideIcons.Settings, null, tint = c.icon, modifier = Modifier.size(22.dp)) }
             }
             LazyColumn(Modifier.weight(1f)) {
                 item {

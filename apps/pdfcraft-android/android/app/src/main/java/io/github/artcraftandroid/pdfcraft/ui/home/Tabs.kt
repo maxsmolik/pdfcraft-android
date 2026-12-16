@@ -314,16 +314,19 @@ fun SearchTab(vm: AppViewModel) {
     }
 }
 
-/** Settings: About, Preferences, Help & Support. */
+/**
+ * Settings: preferences first; About and Help at the bottom. No separate profile hub —
+ * the home gear opens this screen directly.
+ */
 @Composable
 fun SettingsScreen(vm: AppViewModel) {
     val c = pdfColors
-    var page by remember { mutableStateOf("root") }
+    var page by remember { mutableStateOf("main") }
     fun goBack() {
         when (page) {
-            "root" -> vm.settingsOpen = false
-            "toolbar" -> page = "prefs"
-            else -> page = "root"
+            "main" -> vm.settingsOpen = false
+            "toolbar" -> page = "main"
+            else -> page = "main"
         }
     }
     BackHandler { goBack() }
@@ -334,7 +337,6 @@ fun SettingsScreen(vm: AppViewModel) {
             }
             Text(stringResource(when (page) {
                 "about" -> R.string.home_about_app
-                "prefs" -> R.string.home_preferences
                 "help" -> R.string.home_help_support
                 "toolbar" -> R.string.toolbar_customize
                 else -> R.string.home_settings
@@ -343,36 +345,38 @@ fun SettingsScreen(vm: AppViewModel) {
         when (page) {
             "toolbar" -> {
                 // CustomizeToolbar owns its own scroll/drag layout; keep it outside the prefs scroller
-                io.github.artcraftandroid.pdfcraft.ui.viewer.CustomizeToolbar(vm) { page = "prefs" }
+                io.github.artcraftandroid.pdfcraft.ui.viewer.CustomizeToolbar(vm) { page = "main" }
             }
+            "about" -> Column(Modifier.verticalScroll(rememberScrollState())) { About(vm) }
+            "help" -> Column(Modifier.verticalScroll(rememberScrollState())) { HelpSupport() }
             else -> Column(Modifier.verticalScroll(rememberScrollState())) {
-            when (page) {
-                "root" -> {
-                    SheetRow(LucideIcons.Info, stringResource(R.string.home_about_app), { page = "about" }, chevron = true)
-                    SheetRow(LucideIcons.Settings, stringResource(R.string.home_preferences), { page = "prefs" }, chevron = true)
-                    SheetRow(LucideIcons.CircleHelp, stringResource(R.string.home_help_support), { page = "help" }, chevron = true)
-                }
-                "prefs" -> Preferences(vm) { page = "toolbar" }
-                "about" -> About(vm)
-                "help" -> {
-                    val uri = LocalUriHandler.current
-                    var leaving by remember { mutableStateOf<String?>(null) }
-                    SheetRow(LucideIcons.CircleHelp, stringResource(R.string.home_help), { leaving = "$APP_REPO#readme" })
-                    SheetRow(LucideIcons.MessageSquare, stringResource(R.string.home_report_problem), { leaving = "$APP_REPO/issues" })
-                    leaving?.let { url ->
-                        io.github.artcraftandroid.pdfcraft.ui.PdfDialog(
-                            onDismiss = { leaving = null }, title = stringResource(R.string.home_leaving_title), confirm = stringResource(R.string.home_continue), onConfirm = { leaving = null; uri.openUri(url) },
-                        ) { Text(stringResource(R.string.home_leaving_body), color = c.text, fontSize = 14.sp) }
-                    }
-                }
-            }
+                Preferences(
+                    vm,
+                    onCustomizeToolbar = { page = "toolbar" },
+                    onAbout = { page = "about" },
+                    onHelp = { page = "help" },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun Preferences(vm: AppViewModel, onCustomizeToolbar: () -> Unit) {
+private fun HelpSupport() {
+    val c = pdfColors
+    val uri = LocalUriHandler.current
+    var leaving by remember { mutableStateOf<String?>(null) }
+    SheetRow(LucideIcons.CircleHelp, stringResource(R.string.home_help), { leaving = "$APP_REPO#readme" })
+    SheetRow(LucideIcons.MessageSquare, stringResource(R.string.home_report_problem), { leaving = "$APP_REPO/issues" })
+    leaving?.let { url ->
+        io.github.artcraftandroid.pdfcraft.ui.PdfDialog(
+            onDismiss = { leaving = null }, title = stringResource(R.string.home_leaving_title), confirm = stringResource(R.string.home_continue), onConfirm = { leaving = null; uri.openUri(url) },
+        ) { Text(stringResource(R.string.home_leaving_body), color = c.text, fontSize = 14.sp) }
+    }
+}
+
+@Composable
+private fun Preferences(vm: AppViewModel, onCustomizeToolbar: () -> Unit, onAbout: () -> Unit, onHelp: () -> Unit) {
     val c = pdfColors
     var authorDialog by remember { mutableStateOf(false) }
     Section(stringResource(R.string.home_section_toolbar))
@@ -441,6 +445,9 @@ private fun Preferences(vm: AppViewModel, onCustomizeToolbar: () -> Unit) {
         color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp),
     )
     if (vm.scanFolder != null) SheetRow(null, stringResource(R.string.home_scan_folder_reset), { vm.resetScanFolder() }, tint = c.accent)
+    SheetDivider()
+    SheetRow(LucideIcons.Info, stringResource(R.string.home_about_app), onAbout, chevron = true)
+    SheetRow(LucideIcons.CircleHelp, stringResource(R.string.home_help_support), onHelp, chevron = true)
     Spacer(Modifier.height(24.dp))
     if (authorDialog) {
         var name by remember { mutableStateOf(vm.toolPrefs.author) }
