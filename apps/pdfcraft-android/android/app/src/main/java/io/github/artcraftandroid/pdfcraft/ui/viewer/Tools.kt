@@ -464,7 +464,7 @@ fun ToolSubToolbar(vm: AppViewModel, doc: OpenDocument) {
 }
 
 /**
- * The active tool's sheets (colour, thickness, text size; Fill & Sign's Sign panel), drawn over
+ * The active tool's sheets (colour, thickness, text size; Sign's signature panel), drawn over
  * the whole viewer rather than inside the bottom bar.
  */
 @Composable

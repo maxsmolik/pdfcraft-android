@@ -163,8 +163,15 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
 
     // The hint a tool shows when it starts.
     var hint by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(ctl.tool, ctl.markup) {
-        hint = toolHint(ctl.tool, ctl.markup, doc)?.takeIf { vm.toolPrefs.takeToolHint("${ctl.tool}.${if (ctl.tool == ViewerTool.Markup) ctl.markup else ""}") }
+    LaunchedEffect(ctl.tool, ctl.markup, ctl.formFillMode) {
+        hint = when {
+            ctl.formFillMode && ctl.tool == ViewerTool.None ->
+                text(R.string.viewer_hint_fill_form).takeIf { vm.toolPrefs.takeToolHint("formFill") }
+            else ->
+                toolHint(ctl.tool, ctl.markup, doc)?.takeIf {
+                    vm.toolPrefs.takeToolHint("${ctl.tool}.${if (ctl.tool == ViewerTool.Markup) ctl.markup else ""}")
+                }
+        }
         if (hint != null) {
             delay(2500)
             hint = null
@@ -252,7 +259,7 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                 }
             },
             overlay = {
-                // blue field tints only in explicit form-fill mode (not Fill & Sign — that places marks)
+                // blue field tints only in Fill form (Sign places signatures without field chrome)
                 if (ctl.formFillMode) drawFieldTints(doc)
                 if (!doc.info.commentsHidden) drawNotes(doc, ctl.nightMode, vm.selectedComment?.takeIf { it.first === doc }?.second)
                 vm.selectedComment?.takeIf { it.first === doc }?.second?.let { drawCommentSelection(doc, it) }
@@ -265,16 +272,18 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
 
         // The active tool takes the touches over the pages.
         ToolLayer(vm, doc)
+        if (ctl.formFillMode && ctl.tool == ViewerTool.None) FormFillLayer(vm, doc)
         if (ctl.tool == ViewerTool.Edit) EditOverlay(vm, doc)
         vm.textPrompt?.takeIf { it.doc === doc }?.let { TextEntry(vm, it, onDone = vm::postText) }
         vm.fillTextPrompt?.takeIf { it.doc === doc }?.let { TextEntry(vm, it, onDone = vm::postFillText) }
         vm.addTextPrompt?.takeIf { it.doc === doc }?.let { TextEntry(vm, it, onDone = vm::postAddText) }
         vm.fieldEdit?.takeIf { it.doc === doc }?.let { FieldEditor(vm, it) }
-        // a Fill & Sign element can be dragged and, for boxes, resized (a comment's: over its panel, below)
-        if (ctl.tool == ViewerTool.FillSign) vm.selectedFill?.let { c ->
+        // a fill mark or signature can be dragged and, for boxes, resized (a comment's: over its panel, below)
+        val fillActive = ctl.tool == ViewerTool.FillSign || ctl.formFillMode
+        if (fillActive) vm.selectedFill?.let { c ->
             CommentDragOverlay(doc, c, onMove = { dx, dy -> vm.moveFill(doc, c, dx, dy) }, onResize = { vm.resizeFill(doc, c, it) })
         }
-        if (ctl.tool == ViewerTool.FillSign) vm.selectedFill?.let { FillElementMenu(vm, doc, it) }
+        if (fillActive) vm.selectedFill?.let { FillElementMenu(vm, doc, it) }
 
         // Scrubber and page pill (continuous, three pages or more).
         Box(Modifier.fillMaxSize().then(cutoutSides)) {
@@ -423,25 +432,22 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                 exit = slideOutVertically(tween(PdfMotion.BARS_MS)) { it } + fadeOut(tween(PdfMotion.BARS_MS)),
             ) {
                 Column(barSides) {
-                    if (ctl.tool == ViewerTool.None) {
-                        QuickToolbar(
+                    when {
+                        ctl.formFillMode && ctl.tool == ViewerTool.None -> FormFillToolbar(vm)
+                        ctl.tool == ViewerTool.None -> QuickToolbar(
                             tools = vm.quickToolbar.bar,
                             onTool = { vm.runQuickTool(doc, it) },
                             onMoreTools = { ctl.sheet = if (ctl.sheet == ViewerSheet.MoreTools) ViewerSheet.None else ViewerSheet.MoreTools },
                             moreToolsOpen = ctl.sheet == ViewerSheet.MoreTools,
-                            selectedTools = if (ctl.formFillMode) setOf(QuickTool.FillForm) else emptySet(),
+                            selectedTools = emptySet(),
                             chips = buildList {
                                 add(QuickChip(stringResource(if (vm.isStarred(doc)) R.string.viewer_unstar_file else R.string.viewer_star_file), LucideIcons.Star, ToolHues.combine) { vm.toggleStar(doc) })
-                                if (ctl.formFillMode) {
-                                    add(QuickChip(stringResource(R.string.forms_done_filling), LucideIcons.Check, ToolHues.edit) { vm.leaveFormFill(doc) })
-                                }
                                 add(QuickChip(stringResource(R.string.common_tool_create_pdf), QuickTool.Create.icon, ToolHues.create) { vm.runQuickTool(doc, QuickTool.Create) })
                                 add(QuickChip(stringResource(R.string.common_tool_organize), QuickTool.Organize.icon, ToolHues.organize) { vm.runQuickTool(doc, QuickTool.Organize) })
                             },
                             onExtraHeight = { quickExtraPx = it },
                         )
-                    } else {
-                        ToolSubToolbar(vm, doc)
+                        else -> ToolSubToolbar(vm, doc)
                     }
                 }
             }
@@ -519,7 +525,7 @@ private fun toolHint(tool: ViewerTool, markup: TextMarkup, doc: OpenDocument): S
     ViewerTool.Draw -> text(R.string.viewer_hint_draw)
     ViewerTool.Comment -> text(R.string.viewer_hint_comment)
     ViewerTool.Text -> text(R.string.viewer_hint_text)
-    ViewerTool.FillSign -> if (doc.info.fields > 0u) null else text(R.string.viewer_hint_fill_sign)
+    ViewerTool.FillSign -> text(R.string.viewer_hint_fill_sign)
     else -> null
 }
 

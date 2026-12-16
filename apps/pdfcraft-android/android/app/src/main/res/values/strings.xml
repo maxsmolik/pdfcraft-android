@@ -51,7 +51,7 @@
     <string name="common_tool_compress">Compress PDF</string>
     <string name="common_tool_export">Export PDF</string>
     <string name="common_tool_crop">Crop pages</string>
-    <string name="common_tool_fill_sign">Fill &amp; Sign</string>
+    <string name="common_tool_fill_sign">Sign</string>
     <string name="common_tool_scan">Scan</string>
     <string name="common_tool_more_tools">More tools</string>
     <string name="common_tool_recognize_text">Recognize text</string>
@@ -170,7 +170,7 @@
 
     <!-- Tools tab: tool names and one line about each -->
     <string name="home_tool_add_comment">Add comment</string>
-    <string name="home_about_fill_sign">Fill in forms and sign them</string>
+    <string name="home_about_fill_sign">Add a signature or initials to a document</string>
     <string name="home_about_comment">Comment, highlight and draw</string>
     <string name="home_about_read_aloud">Listen to a PDF</string>
     <string name="home_about_create">Turn images and text into PDFs</string>
@@ -436,7 +436,7 @@
     <string name="viewer_hint_draw">Draw with one finger, scroll with two</string>
     <string name="viewer_hint_comment">Tap where the comment goes</string>
     <string name="viewer_hint_text">Tap to add text</string>
-    <string name="viewer_hint_fill_sign">Tap where you want to fill in text</string>
+    <string name="viewer_hint_fill_sign">Tap where you want to place a signature</string>
 
     <!-- Viewer: Add image sheet -->
     <string name="viewer_add_image">Add image</string>
@@ -859,7 +859,7 @@
     <string name="toolbar_grid_scan">Scan</string>
     <string name="toolbar_grid_read">Read\ndocument</string>
     <string name="toolbar_grid_fill_form">Fill\nform</string>
-    <string name="toolbar_grid_fill_sign">Fill &amp; Sign</string>
+    <string name="toolbar_grid_fill_sign">Sign</string>
     <string name="toolbar_empty_slot">Empty toolbar slot</string>
 
     <!-- Customize toolbar: moving tools between the bottom toolbar and More tools -->
@@ -1047,6 +1047,7 @@
     <string name="forms_fill_form">Fill form</string>
     <string name="forms_done_filling">Done filling</string>
     <string name="forms_no_fillable_fields">This document has no fillable form fields.</string>
+    <string name="viewer_hint_fill_form">Tap a field to fill it, or tap to place text and marks</string>
     <!-- Note: empties the field being filled in -->
     <string name="forms_reset">Reset</string>
     <string name="forms_previous_field">Previous field</string>

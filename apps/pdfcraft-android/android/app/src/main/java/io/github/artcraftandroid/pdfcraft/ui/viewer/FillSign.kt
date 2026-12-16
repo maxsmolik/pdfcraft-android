@@ -67,7 +67,7 @@ import io.github.artcraftandroid.pdfcraft.ui.SheetTitle
 import io.github.artcraftandroid.pdfcraft.ui.pdfColors
 import java.io.File
 
-/** What a tap places in Fill & Sign. */
+/** What a tap places: signatures in Sign, text and marks in Fill form. */
 enum class FillElement(val engineType: String, @StringRes val label: Int) {
     Text("text", R.string.fill_element_text),
     Cross("cross", R.string.fill_element_cross),
@@ -88,7 +88,7 @@ class Signatures(dir: File) {
     fun fileFor(initials: Boolean) = if (initials) this.initials else signature
 }
 
-/** Fill & Sign's touch layer: a tap places the chosen element; text asks for its words first. */
+/** Sign's touch layer: tap places a signature/initials, or selects one already placed. */
 @Composable
 fun FillSignLayer(vm: AppViewModel, doc: OpenDocument) {
     Box(
@@ -99,7 +99,6 @@ fun FillSignLayer(vm: AppViewModel, doc: OpenDocument) {
             onUp = { p, moved ->
                 if (moved) return@toolGestures
                 val at = doc.viewer.screenToPage(p) ?: return@toolGestures
-                // a tap on something already placed selects it
                 val placed = doc.comments.lastOrNull { c ->
                     c.fillSign && c.page.toInt() == at.page && c.rect.size == 4 &&
                         at.x in (c.rect[0] - 6)..(c.rect[2] + 6) && at.y in (c.rect[1] - 6)..(c.rect[3] + 6)
@@ -112,27 +111,66 @@ fun FillSignLayer(vm: AppViewModel, doc: OpenDocument) {
                     vm.selectedFill = null
                     return@toolGestures
                 }
-                // AcroForm PDFs: fill existing fields (or place a signature); never invent a new text box
-                if (doc.info.fields > 0u) {
-                    if (vm.tapField(doc, at)) return@toolGestures
-                    when (val element = vm.fillElement) {
-                        FillElement.Signature, FillElement.Initials -> {
-                            val initials = element == FillElement.Initials
-                            if (vm.signatures.fileFor(initials).isFile) vm.placeFill(doc, element, at)
-                            else vm.signaturePad = SignaturePad(initials, doc, at)
-                        }
-                        else -> Unit
-                    }
-                    return@toolGestures
-                }
-                // read now: the gesture handler outlives the composition it was made in
+                // empty signature fields still open the drawn / digital-ID choice
+                if (vm.tapField(doc, at)) return@toolGestures
                 when (val element = vm.fillElement) {
-                    FillElement.Text -> vm.fillTextPrompt = TextPrompt(doc, at)
                     FillElement.Signature, FillElement.Initials -> {
                         val initials = element == FillElement.Initials
                         if (vm.signatures.fileFor(initials).isFile) vm.placeFill(doc, element, at)
                         else vm.signaturePad = SignaturePad(initials, doc, at)
                     }
+                    else -> Unit
+                }
+            },
+            onCancel = {},
+        ),
+    )
+}
+
+/** Sign's bar: signature or initials (Sign panel), no free text or marks. */
+@Composable
+fun FillSignToolbar(vm: AppViewModel, doc: OpenDocument) {
+    val sel = vm.fillElement
+    SubToolbar {
+        SubTool(
+            LucideIcons.Signature,
+            stringResource(R.string.fill_sign_or_initials),
+            sel == FillElement.Signature || sel == FillElement.Initials || doc.controller.signPanel,
+            { doc.controller.signPanel = true },
+        )
+    }
+}
+
+/**
+ * Fill form's touch layer: tap a field to fill it, or place text/marks; tap a placed mark to
+ * select it. Signatures stay in the Sign tool.
+ */
+@Composable
+fun FormFillLayer(vm: AppViewModel, doc: OpenDocument) {
+    Box(
+        Modifier.fillMaxSize().toolGestures(
+            doc,
+            onDown = {},
+            onMove = {},
+            onUp = { p, moved ->
+                if (moved) return@toolGestures
+                val at = doc.viewer.screenToPage(p) ?: return@toolGestures
+                val placed = doc.comments.lastOrNull { c ->
+                    c.fillSign && c.page.toInt() == at.page && c.rect.size == 4 &&
+                        at.x in (c.rect[0] - 6)..(c.rect[2] + 6) && at.y in (c.rect[1] - 6)..(c.rect[3] + 6)
+                }
+                if (placed != null) {
+                    vm.selectedFill = placed
+                    return@toolGestures
+                }
+                if (vm.selectedFill != null) {
+                    vm.selectedFill = null
+                    return@toolGestures
+                }
+                if (vm.tapField(doc, at)) return@toolGestures
+                when (val element = vm.fillElement) {
+                    FillElement.Text -> vm.fillTextPrompt = TextPrompt(doc, at)
+                    FillElement.Signature, FillElement.Initials -> Unit
                     else -> vm.placeFill(doc, element, at)
                 }
             },
@@ -141,20 +179,17 @@ fun FillSignLayer(vm: AppViewModel, doc: OpenDocument) {
     )
 }
 
-/** Fill & Sign's bar: the elements, then Sign (its own panel). On a form with fields, only Sign. */
+/** Fill form's bar: text and marks to place on the page (fields stay tappable on the page). */
 @Composable
-fun FillSignToolbar(vm: AppViewModel, doc: OpenDocument) {
+fun FormFillToolbar(vm: AppViewModel) {
     val sel = vm.fillElement
     SubToolbar {
-        if (doc.info.fields == 0u) {
-            SubTextField(stringResource(R.string.fill_add_text), sel == FillElement.Text) { vm.fillElement = FillElement.Text }
-            SubTool(LucideIcons.X, stringResource(R.string.fill_add_cross), sel == FillElement.Cross, { vm.fillElement = FillElement.Cross })
-            SubTool(LucideIcons.Check, stringResource(R.string.fill_add_check), sel == FillElement.Check, { vm.fillElement = FillElement.Check })
-            SubDot(stringResource(R.string.fill_add_dot), sel == FillElement.Dot) { vm.fillElement = FillElement.Dot }
-            SubTool(LucideIcons.RectangleHorizontal, stringResource(R.string.fill_add_box), sel == FillElement.Box, { vm.fillElement = FillElement.Box })
-            SubTool(LucideIcons.Minus, stringResource(R.string.fill_add_line), sel == FillElement.Line, { vm.fillElement = FillElement.Line })
-        }
-        SubTool(LucideIcons.Signature, stringResource(R.string.fill_sign_or_initials), sel == FillElement.Signature || sel == FillElement.Initials || doc.controller.signPanel, { doc.controller.signPanel = true })
+        SubTextField(stringResource(R.string.fill_add_text), sel == FillElement.Text) { vm.fillElement = FillElement.Text }
+        SubTool(LucideIcons.X, stringResource(R.string.fill_add_cross), sel == FillElement.Cross, { vm.fillElement = FillElement.Cross })
+        SubTool(LucideIcons.Check, stringResource(R.string.fill_add_check), sel == FillElement.Check, { vm.fillElement = FillElement.Check })
+        SubDot(stringResource(R.string.fill_add_dot), sel == FillElement.Dot) { vm.fillElement = FillElement.Dot }
+        SubTool(LucideIcons.RectangleHorizontal, stringResource(R.string.fill_add_box), sel == FillElement.Box, { vm.fillElement = FillElement.Box })
+        SubTool(LucideIcons.Minus, stringResource(R.string.fill_add_line), sel == FillElement.Line, { vm.fillElement = FillElement.Line })
     }
 }
 
@@ -163,7 +198,7 @@ fun FillSignToolbar(vm: AppViewModel, doc: OpenDocument) {
 fun SignPanel(vm: AppViewModel, doc: OpenDocument, onDismiss: () -> Unit) {
     // read so the panel redraws when a saved signature is cleared or made
     val version = vm.signaturesChanged
-    // over the Fill & Sign bar, which stays in view: two dashed boxes, Add signature and Add initials
+    // over the Sign bar, which stays in view: two dashed boxes, Add signature and Add initials
     PdfSheet(onDismiss = onDismiss, modifier = Modifier.padding(bottom = BottomBarHeight + 1.dp).navigationBarsPadding(), bottomBand = false) {
         Spacer(Modifier.height(7.dp))
         for (initials in listOf(false, true)) {
@@ -349,7 +384,7 @@ private fun renderStrokes(strokes: List<List<Offset>>, size: IntSize, color: Col
 }
 
 /**
- * The menu over a selected Fill & Sign element: smaller, bigger, colour and delete (the
+ * The menu over a selected fill mark or signature: smaller, bigger, colour and delete (the
  * reference's element menu, without its convert-to-another-element step).
  */
 @Composable

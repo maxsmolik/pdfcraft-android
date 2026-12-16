@@ -93,7 +93,7 @@ enum class QuickTool(val id: String, @StringRes val label: Int, @StringRes val t
     ReadAloud("readaloud", R.string.toolbar_grid_read, R.string.toolbar_grid_read, LucideIcons.Volume2, ToolHues.read);
 
     companion object {
-        /** The bar as it comes: Fill form for AcroForm fields; Fill & Sign stays in More tools. */
+        /** The bar as it comes: Fill form for fields/marks; Sign stays in More tools. */
         val DEFAULT_BAR = listOf(Edit, Comment, Highlight, Draw, FillForm, Export)
 
         fun of(id: String): QuickTool? = entries.firstOrNull { it.id == id }

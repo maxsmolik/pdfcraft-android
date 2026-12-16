@@ -192,6 +192,10 @@ fun FieldTopBar(actions: FieldActions) {
 fun OpenDocument.hasFillableForm(): Boolean =
     info.allowsFormFilling && widgets.any { !it.readOnly && it.kind != "button" }
 
+/** Fill form can open for AcroForm fields, or to place text/marks when annotation is allowed. */
+fun OpenDocument.canEnterFormFill(): Boolean =
+    hasFillableForm() || info.allowsAnnotation
+
 /** Every fillable field tinted light blue on the page, as the reference marks them. */
 fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFieldTints(doc: OpenDocument) {
     // a signed signature field is done: no tint over the signature

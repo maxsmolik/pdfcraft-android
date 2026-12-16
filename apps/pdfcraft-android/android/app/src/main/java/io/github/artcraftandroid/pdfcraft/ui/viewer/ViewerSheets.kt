@@ -126,7 +126,7 @@ fun MoreSheet(vm: AppViewModel, doc: OpenDocument) {
                 { close(); vm.toggleBookmark(doc) },
             )
             SheetRow(LucideIcons.Volume2, stringResource(R.string.common_tool_read_document), { close(); vm.startReadAloud(doc) })
-            if (!ctl.formFillMode && doc.hasFillableForm()) {
+            if (!ctl.formFillMode && doc.canEnterFormFill()) {
                 SheetRow(LucideIcons.SquarePen, stringResource(R.string.forms_fill_form), { close(); vm.enterFormFill(doc) })
             }
             if (ctl.formFillMode) {

@@ -22,7 +22,7 @@ enum class ViewerTool {
     /** Free text typed onto the page. */
     Text,
 
-    /** Fill & Sign: text, marks and signatures placed on a flat form. */
+    /** Sign: place a signature or initials (text and marks live in Fill form). */
     FillSign,
 
     /** Edit PDF: the page's own text and images. */

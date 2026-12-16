@@ -465,8 +465,15 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             return
         }
         if (ctl.tool != ViewerTool.None) leaveTool(doc)
+        // one mode at a time: leave Fill form when any tool (including Sign) starts
+        if (ctl.formFillMode) leaveFormFill(doc)
         doc.selection.clear()
         ctl.switchTool(tool)
+        if (tool == ViewerTool.FillSign) {
+            fillElement = FillElement.Signature
+            selectedFill = null
+            fillTextPrompt = null
+        }
         if (tool == ViewerTool.Draw && toolPrefs.snapToShape && toolPrefs.takeSnapHint()) tell(text(R.string.msg_snap_to_shape_on))
         // the first time the reader comments without a name, ask for one (once)
         if (tool in setOf(ViewerTool.Comment, ViewerTool.Markup, ViewerTool.Draw, ViewerTool.Text) && toolPrefs.author.isBlank() && !toolPrefs.authorAsked) {
@@ -492,30 +499,42 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         doc.controller.tool = ViewerTool.None
     }
 
-    /** Turn on form-fill mode: blue field highlights and taps edit fields. */
+    /**
+     * Turn on Fill form: blue field highlights when present, plus text/marks on the page.
+     * Allowed for fillable AcroForms or any document that permits annotation (flat marks).
+     */
     fun enterFormFill(doc: OpenDocument) {
-        if (!doc.info.allowsFormFilling) {
-            tell(text(R.string.msg_tool_blocked_security))
+        val fields = doc.hasFillableForm()
+        val marks = doc.info.allowsAnnotation
+        if (!fields && !marks) {
+            tell(
+                when {
+                    !doc.info.allowsFormFilling && !doc.info.allowsAnnotation ->
+                        doc.info.readOnlyReason ?: text(R.string.msg_tool_blocked_security)
+                    else -> text(R.string.forms_no_fillable_fields)
+                },
+            )
             return
         }
-        if (!doc.hasFillableForm()) {
-            tell(text(R.string.forms_no_fillable_fields))
-            return
-        }
-        // leave Fill & Sign / Text tools so a tap cannot invent a new flat text box
+        // leave Sign / other tools so field taps and fill marks share one mode
         if (doc.controller.tool != ViewerTool.None) leaveTool(doc)
         fillTextPrompt = null
         addTextPrompt = null
         selectedFill = null
+        if (fillElement == FillElement.Signature || fillElement == FillElement.Initials) {
+            fillElement = FillElement.Text
+        }
         doc.controller.formFillMode = true
         doc.controller.barsVisible = true
         doc.controller.sheet = io.github.artcraftandroid.pdfcraft.ui.viewer.ViewerSheet.None
     }
 
-    /** Back to read-only viewing: no field tints, taps no longer fill. */
+    /** Back to read-only viewing: no field tints, taps no longer fill, no fill marks. */
     fun leaveFormFill(doc: OpenDocument) {
         fieldEdit = null
         fieldActions = null
+        selectedFill = null
+        fillTextPrompt = null
         doc.controller.formFillMode = false
     }
 
@@ -1947,10 +1966,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             w.page.toInt() == at.page && w.rect.size == 4 && at.x in w.rect[0]..w.rect[2] && at.y in w.rect[1]..w.rect[3]
         } ?: return false
         if (w.readOnly) return true
-        // viewing stays read-only until the user enters form-fill mode (Fill & Sign still handles its own taps)
-        if (!doc.controller.formFillMode && doc.controller.tool != io.github.artcraftandroid.pdfcraft.ui.viewer.ViewerTool.FillSign) {
-            return false
-        }
+        val formFill = doc.controller.formFillMode
+        val signTool = doc.controller.tool == io.github.artcraftandroid.pdfcraft.ui.viewer.ViewerTool.FillSign
+        // viewing stays read-only until Fill form; Sign only handles signature fields
+        if (!formFill && !signTool) return false
+        if (signTool && !formFill && w.kind != "signature") return false
         if (!doc.info.allowsFormFilling) {
             tell(text(R.string.msg_tool_blocked_security))
             return true

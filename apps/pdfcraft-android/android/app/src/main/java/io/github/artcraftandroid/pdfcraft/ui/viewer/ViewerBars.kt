@@ -422,7 +422,7 @@ fun SubTool(icon: ImageVector, description: String, selected: Boolean, onClick: 
     SubButton(icon, description, selected, onClick, enabled, width = 62.dp)
 }
 
-/** Fill & Sign's text tool: an "A" in a dashed box (a field to type in). */
+/** Fill form's text tool: an "A" in a dashed box (a field to type in). */
 @Composable
 fun SubTextField(description: String, selected: Boolean, onClick: () -> Unit) {
     val tint = if (selected) pdfColors.toolAccent else pdfColors.icon
@@ -443,7 +443,7 @@ fun SubTextField(description: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** A sub-toolbar tool drawn as a filled dot (Fill & Sign's dot mark). */
+/** A sub-toolbar tool drawn as a filled dot (Fill form's dot mark). */
 @Composable
 fun SubDot(description: String, selected: Boolean, onClick: () -> Unit) {
     val tint = if (selected) pdfColors.toolAccent else pdfColors.icon
