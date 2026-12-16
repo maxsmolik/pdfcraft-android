@@ -248,7 +248,7 @@ android {
 
     defaultConfig {
         // Play/store id; Kotlin package stays io.github.artcraftandroid.pdfcraft.
-        applicationId = "com.smcode.pdf"
+        applicationId = "com.smcode.purepdf"
         minSdk = minApi
         targetSdk = 36
         versionCode = appVersionCode
