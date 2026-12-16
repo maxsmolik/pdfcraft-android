@@ -383,9 +383,6 @@ private fun Preferences(vm: AppViewModel, onCustomizeToolbar: () -> Unit, onAbou
     SheetRow(LucideIcons.LayoutGrid, stringResource(R.string.home_customize_toolbar), onCustomizeToolbar, chevron = true)
     Text(stringResource(R.string.home_customize_toolbar_body), color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp))
     SheetDivider()
-    Section(stringResource(R.string.home_section_notifications))
-    Text(stringResource(R.string.home_no_notifications), color = c.textSecondary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
-    SheetDivider()
     Section(stringResource(R.string.home_section_suggestions))
     SheetRow(null, stringResource(R.string.home_offer_suggestions), { vm.updateFormSuggestions(!vm.formSuggestions) }) {
         PdfSwitch(vm.formSuggestions, { vm.updateFormSuggestions(it) })
