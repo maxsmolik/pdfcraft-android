@@ -485,6 +485,7 @@
     <string name="read_aloud_no_voice">Для чтения вслух на этом телефоне нужен голос синтеза речи.</string>
     <string name="read_aloud_open_player">Открыть плеер</string>
     <string name="read_aloud_close_player">Закрыть плеер</string>
+    <string name="read_aloud_stop">Остановить чтение</string>
     <string name="read_aloud_read_again">Прочитать снова</string>
     <string name="read_aloud_back_15">Назад на 15 секунд</string>
     <string name="read_aloud_forward_15">Вперёд на 15 секунд</string>

@@ -112,6 +112,19 @@ fun FillSignLayer(vm: AppViewModel, doc: OpenDocument) {
                     vm.selectedFill = null
                     return@toolGestures
                 }
+                // AcroForm PDFs: fill existing fields (or place a signature); never invent a new text box
+                if (doc.info.fields > 0u) {
+                    if (vm.tapField(doc, at)) return@toolGestures
+                    when (val element = vm.fillElement) {
+                        FillElement.Signature, FillElement.Initials -> {
+                            val initials = element == FillElement.Initials
+                            if (vm.signatures.fileFor(initials).isFile) vm.placeFill(doc, element, at)
+                            else vm.signaturePad = SignaturePad(initials, doc, at)
+                        }
+                        else -> Unit
+                    }
+                    return@toolGestures
+                }
                 // read now: the gesture handler outlives the composition it was made in
                 when (val element = vm.fillElement) {
                     FillElement.Text -> vm.fillTextPrompt = TextPrompt(doc, at)

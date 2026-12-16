@@ -502,6 +502,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             tell(text(R.string.forms_no_fillable_fields))
             return
         }
+        // leave Fill & Sign / Text tools so a tap cannot invent a new flat text box
+        if (doc.controller.tool != ViewerTool.None) leaveTool(doc)
+        fillTextPrompt = null
+        addTextPrompt = null
+        selectedFill = null
         doc.controller.formFillMode = true
         doc.controller.barsVisible = true
         doc.controller.sheet = io.github.artcraftandroid.pdfcraft.ui.viewer.ViewerSheet.None
@@ -512,6 +517,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         fieldEdit = null
         fieldActions = null
         doc.controller.formFillMode = false
+    }
+
+    /** Bottom-bar / More tools: enter form-fill, or leave if already filling. */
+    fun toggleFormFill(doc: OpenDocument) {
+        if (doc.controller.formFillMode) leaveFormFill(doc) else enterFormFill(doc)
     }
 
     /**

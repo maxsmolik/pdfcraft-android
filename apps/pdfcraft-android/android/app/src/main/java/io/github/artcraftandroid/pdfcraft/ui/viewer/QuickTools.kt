@@ -76,6 +76,8 @@ enum class QuickTool(val id: String, @StringRes val label: Int, @StringRes val t
     Comment("comment", R.string.common_tool_comment, R.string.common_tool_comment, LucideIcons.MessageSquareText, ToolHues.comment, subTools = true),
     Highlight("highlight", R.string.common_tool_highlight, R.string.common_tool_highlight, LucideIcons.Highlighter, ToolHues.text, subTools = true),
     Draw("draw", R.string.common_tool_draw, R.string.common_tool_draw, LucideIcons.PenLine, ToolHues.sign),
+    /** AcroForm fill mode: highlights existing fields; never invents new text boxes. */
+    FillForm("fillform", R.string.forms_fill_form, R.string.forms_fill_form, LucideIcons.SquarePen, ToolHues.sign),
     FillSign("fillsign", R.string.common_tool_fill_sign, R.string.common_tool_fill_sign, LucideIcons.Signature, ToolHues.sign, subTools = true),
     Export("export", R.string.common_tool_export, R.string.common_tool_export, LucideIcons.FileOutput, ToolHues.export),
     Combine("combine", R.string.toolbar_label_combine, R.string.common_tool_combine, LucideIcons.Combine, ToolHues.combine),
@@ -90,8 +92,8 @@ enum class QuickTool(val id: String, @StringRes val label: Int, @StringRes val t
     ReadAloud("readaloud", R.string.common_tool_read_document, R.string.common_tool_read_document, LucideIcons.Volume2, ToolHues.read);
 
     companion object {
-        /** The bar as it comes: the reference's default tools and order. */
-        val DEFAULT_BAR = listOf(Edit, Comment, Highlight, Draw, FillSign, Export)
+        /** The bar as it comes: Fill form for AcroForm fields; Fill & Sign stays in More tools. */
+        val DEFAULT_BAR = listOf(Edit, Comment, Highlight, Draw, FillForm, Export)
 
         fun of(id: String): QuickTool? = entries.firstOrNull { it.id == id }
     }
@@ -108,7 +110,7 @@ fun toolbarSlots(@Suppress("UNUSED_PARAMETER") widthDp: Int): Int = QuickToolbar
 class QuickToolbarPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("quick_toolbar", Context.MODE_PRIVATE)
 
-    var bar by mutableStateOf((read("bar") ?: QuickTool.DEFAULT_BAR).take(MAX_BAR_SLOTS))
+    var bar by mutableStateOf(loadBar())
         private set
 
     /** More tools' order: every tool not on the bar. */
@@ -117,6 +119,17 @@ class QuickToolbarPrefs(context: Context) {
 
     private fun read(key: String): List<QuickTool>? =
         prefs.getString(key, null)?.let { csv -> csv.split(',').filter { it.isNotBlank() }.mapNotNull(QuickTool::of).distinct() }
+
+    private fun loadBar(): List<QuickTool> {
+        val raw = read("bar") ?: return QuickTool.DEFAULT_BAR
+        // previous default put Fill & Sign where Fill form belongs; swap once so the bar matches
+        val migrated = if (raw == LEGACY_DEFAULT_BAR) QuickTool.DEFAULT_BAR else raw
+        val capped = migrated.take(MAX_BAR_SLOTS)
+        if (migrated != raw || capped != raw.take(MAX_BAR_SLOTS)) {
+            prefs.edit().putString("bar", capped.joinToString(",") { it.id }).apply()
+        }
+        return capped
+    }
 
     fun save(newBar: List<QuickTool>, newGrid: List<QuickTool>) {
         bar = newBar.distinct().take(MAX_BAR_SLOTS)
@@ -127,6 +140,10 @@ class QuickToolbarPrefs(context: Context) {
     companion object {
         /** User-customizable bar slots; More tools is always an extra fixed slot after these. */
         const val MAX_BAR_SLOTS = 6
+
+        private val LEGACY_DEFAULT_BAR = listOf(
+            QuickTool.Edit, QuickTool.Comment, QuickTool.Highlight, QuickTool.Draw, QuickTool.FillSign, QuickTool.Export,
+        )
 
         /** [order] without the bar's tools, followed by any tool it is missing. */
         fun complete(order: List<QuickTool>, bar: List<QuickTool>): List<QuickTool> {
@@ -143,6 +160,7 @@ fun AppViewModel.runQuickTool(doc: OpenDocument, tool: QuickTool) {
         QuickTool.Comment -> enterTool(doc, ViewerTool.Comment)
         QuickTool.Highlight -> enterTool(doc, ViewerTool.Markup)
         QuickTool.Draw -> enterTool(doc, ViewerTool.Draw)
+        QuickTool.FillForm -> toggleFormFill(doc)
         QuickTool.FillSign -> enterTool(doc, ViewerTool.FillSign)
         QuickTool.Text -> enterTool(doc, ViewerTool.Text)
         QuickTool.Export -> openExport(doc)

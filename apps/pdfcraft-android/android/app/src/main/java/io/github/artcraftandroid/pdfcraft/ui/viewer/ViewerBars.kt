@@ -75,7 +75,8 @@ val BottomBarHeight = 70.dp
 /**
  * The top bar in plain viewing: back, then Find, Share and More. With a tool (or form-fill mode)
  * active the back arrow becomes a check mark (Done), and Undo and Redo appear once there is
- * something to undo. Read aloud is started from More tools, not from this bar.
+ * something to undo. Read aloud is started from More tools; while it runs, a stop control shows
+ * (no speaker when reading is off).
  */
 @Composable
 fun ViewerTopBar(
@@ -95,8 +96,9 @@ fun ViewerTopBar(
     /** What Undo and Redo would take back or bring back, for their menu. */
     undoLabel: String? = null,
     redoLabel: String? = null,
-    /** While the Read aloud player is up, keep only Back (stop is on the player). */
+    /** While the Read aloud player is up, show Stop (not a start toggle). */
     readingAloud: Boolean = false,
+    onStopReadAloud: (() -> Unit)? = null,
 ) {
     val c = pdfColors
     Row(
@@ -121,8 +123,11 @@ fun ViewerTopBar(
             return@Row
         }
         Spacer(Modifier.weight(1f))
-        // while reading aloud the bar holds only back; the player below stops and controls speech
+        // while reading: Back + Stop only (start lives under More tools when reading is off)
         if (readingAloud && !toolActive) {
+            if (onStopReadAloud != null) {
+                BarIcon(LucideIcons.VolumeOff, stringResource(R.string.read_aloud_stop), onStopReadAloud)
+            }
             Spacer(Modifier.width(10.dp))
             return@Row
         }
@@ -296,6 +301,8 @@ fun QuickToolbar(
     onMoreTools: () -> Unit,
     moreToolsOpen: Boolean,
     chips: List<QuickChip> = emptyList(),
+    /** Tools drawn selected on the bar (e.g. Fill form while form-fill mode is on). */
+    selectedTools: Set<QuickTool> = emptySet(),
     /** How much taller than usual the tools' row is (a large font setting), in pixels. */
     onExtraHeight: (Int) -> Unit = {},
 ) {
@@ -339,7 +346,7 @@ fun QuickToolbar(
                     .onSizeChanged { onExtraHeight((it.height - usual).coerceAtLeast(0)) },
                 horizontalArrangement = Arrangement.Center,
             ) {
-                for (t in shown) QuickItem(t.icon, stringResource(t.label), { onTool(t) }, subTools = t.subTools, width = itemW)
+                for (t in shown) QuickItem(t.icon, stringResource(t.label), { onTool(t) }, subTools = t.subTools, selected = t in selectedTools, width = itemW)
                 QuickItem(LucideIcons.LayoutGrid, stringResource(R.string.common_tool_more_tools), onMoreTools, selected = moreToolsOpen, width = itemW)
             }
         }

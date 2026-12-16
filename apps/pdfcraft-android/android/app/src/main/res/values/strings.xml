@@ -486,6 +486,8 @@
     <string name="read_aloud_no_voice">Read aloud needs a text-to-speech voice on this phone.</string>
     <string name="read_aloud_open_player">Open the player</string>
     <string name="read_aloud_close_player">Close the player</string>
+    <!-- Note: ends Read document / voicing and dismisses the player -->
+    <string name="read_aloud_stop">Stop reading</string>
     <string name="read_aloud_read_again">Read again</string>
     <string name="read_aloud_back_15">Back 15 seconds</string>
     <string name="read_aloud_forward_15">Forward 15 seconds</string>

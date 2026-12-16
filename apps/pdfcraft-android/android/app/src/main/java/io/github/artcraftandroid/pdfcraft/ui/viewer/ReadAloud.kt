@@ -476,6 +476,8 @@ fun BoxScope.ReadAloudBar(vm: io.github.artcraftandroid.pdfcraft.ui.AppViewModel
                 Text(speedLabel(r.speed), color = c.label, fontSize = 15.sp, modifier = Modifier.clickable(role = Role.Button) { speeds = true }.padding(vertical = 10.dp, horizontal = 2.dp))
                 if (speeds) SpeedPicker(r) { speeds = false }
             }
+            Spacer(Modifier.width(8.dp))
+            PlayerButton(LucideIcons.X, stringResource(R.string.read_aloud_stop), 40.dp) { r.stop() }
         }
         if (r.problem != null) Text(r.problem.orEmpty(), color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
         Box(Modifier.fillMaxWidth().windowInsetsBottomHeight(androidx.compose.foundation.layout.WindowInsets.navigationBars).background(c.navBand))
@@ -607,6 +609,13 @@ private fun ReadAloudFull(vm: io.github.artcraftandroid.pdfcraft.ui.AppViewModel
                 Box {
                     Text(speedLabel(r.speed), color = c.textSecondary, fontSize = 16.sp, modifier = Modifier.clickable { speeds = true }.padding(8.dp))
                     if (speeds) SpeedPicker(r) { speeds = false }
+                }
+                Column(
+                    Modifier.clickable { r.stop() }.padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(LucideIcons.VolumeOff, null, tint = c.icon, modifier = Modifier.size(24.dp))
+                    Text(stringResource(R.string.read_aloud_stop), color = c.textSecondary, fontSize = 13.sp)
                 }
             }
         }
