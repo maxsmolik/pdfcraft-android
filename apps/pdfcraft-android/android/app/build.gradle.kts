@@ -1,3 +1,4 @@
+import java.util.Properties
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
 
@@ -59,7 +60,7 @@ val appVersionCode: Int = androidBuild * 10 + when (rustAbis.singleOrNull()) {
 
 // Release signing: env (CI) overrides gitignored local.properties (pdfcraft.keystore*).
 // Without a keystore a release build uses the debug key; -Ppdfcraft.unsigned=true skips signing.
-val localProperties = java.util.Properties().also { props ->
+val localProperties = Properties().also { props ->
     val f = rootProject.file("local.properties")
     if (f.isFile) f.reader().use { props.load(it) }
 }
