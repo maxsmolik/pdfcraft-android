@@ -226,6 +226,26 @@ private fun PasswordDialog(vm: AppViewModel, req: PasswordRequest) {
     }
 }
 
+/** Decode asset/licence text; some upstream notices ship as UTF-16LE (BOM). */
+private fun readLicenceAsset(context: android.content.Context, name: String): String =
+    runCatching {
+        val bytes = context.assets.open("licences/$name").use { it.readBytes() }
+        decodeLicenceBytes(bytes)
+    }.getOrDefault("")
+
+private fun decodeLicenceBytes(bytes: ByteArray): String {
+    if (bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte()) {
+        return String(bytes, Charsets.UTF_16LE).removePrefix("\uFEFF")
+    }
+    if (bytes.size >= 2 && bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()) {
+        return String(bytes, Charsets.UTF_16BE).removePrefix("\uFEFF")
+    }
+    if (bytes.size >= 3 && bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() && bytes[2] == 0xBF.toByte()) {
+        return String(bytes, 3, bytes.size - 3, Charsets.UTF_8)
+    }
+    return String(bytes, Charsets.UTF_8)
+}
+
 /** The open-source licences of what the app is built from. */
 @Composable
 private fun LicencesScreen(vm: AppViewModel) {
@@ -235,7 +255,7 @@ private fun LicencesScreen(vm: AppViewModel) {
     // the full texts of the bundled notices, in the order of the entries below
     val texts = remember {
         listOf("LICENSE-lucide.txt", "OFL-Inter.txt", "OFL-DancingScript.txt", "LICENSE-foxit.txt", "LICENSE-adobe-cmaps.txt").map { name ->
-            runCatching { context.assets.open("licences/$name").bufferedReader().readText() }.getOrDefault("")
+            readLicenceAsset(context, name)
         }
     }
     Column(Modifier.fillMaxSize().background(c.surface).safeTopPadding().navigationBarsPadding()) {

@@ -148,7 +148,19 @@ abstract class PdfcraftAssets : DefaultTask() {
         out.deleteRecursively()
         for (file in files) {
             val target = targets.get()[file.name] ?: continue
-            file.copyTo(File(out, target), overwrite = true)
+            val dest = File(out, target)
+            dest.parentFile.mkdirs()
+            val bytes = file.readBytes()
+            // Upstream FOXIT notice is UTF-16LE; rewrite .txt licences as UTF-8 so assets stay readable.
+            val utf16Le = bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte()
+            val utf16Be = bytes.size >= 2 && bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()
+            if (target.endsWith(".txt", ignoreCase = true) && (utf16Le || utf16Be)) {
+                val charset = if (utf16Le) Charsets.UTF_16LE else Charsets.UTF_16BE
+                val text = String(bytes, charset).removePrefix("\uFEFF")
+                dest.writeText(text, Charsets.UTF_8)
+            } else {
+                dest.writeBytes(bytes)
+            }
         }
     }
 }
