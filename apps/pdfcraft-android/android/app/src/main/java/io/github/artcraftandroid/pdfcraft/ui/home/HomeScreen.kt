@@ -320,7 +320,7 @@ private fun HomeTabScreen(vm: AppViewModel, onBrowse: () -> Unit) {
 }
 
 /** A tool that starts by choosing a PDF. */
-enum class FileTool { Edit, ReadAloud, FillSign, Organize, Compress, Export, Protect, Comment, Crop, Ocr }
+enum class FileTool { Edit, ReadAloud, FillSign, FillForm, Organize, Compress, Export, Protect, Comment, Crop, Ocr }
 
 /** The row of tools under "Start with a tool". */
 @Composable

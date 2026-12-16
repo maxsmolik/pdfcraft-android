@@ -169,9 +169,10 @@
     <string name="home_category_convert">Convert</string>
 
     <!-- Tools tab: tool names and one line about each -->
-    <string name="home_tool_add_comment">Add comment</string>
+    <string name="home_tool_add_comment">Add note</string>
     <string name="home_about_fill_sign">Add a signature or initials to a document</string>
-    <string name="home_about_comment">Comment, highlight and draw</string>
+    <string name="home_about_fill_form">Fill fields or place text and marks on a form</string>
+    <string name="home_about_comment">Add notes, highlight and draw</string>
     <string name="home_about_read_aloud">Listen to a PDF</string>
     <string name="home_about_create">Turn images and text into PDFs</string>
     <string name="home_about_scan">Scan paper with the camera</string>
@@ -434,7 +435,7 @@
     <string name="viewer_hint_underline">Drag across the text to underline it</string>
     <string name="viewer_hint_strikethrough">Drag across the text to strike it through</string>
     <string name="viewer_hint_draw">Draw with one finger, scroll with two</string>
-    <string name="viewer_hint_comment">Tap where the comment goes</string>
+    <string name="viewer_hint_comment">Tap where the note goes</string>
     <string name="viewer_hint_text">Tap to add text</string>
     <string name="viewer_hint_fill_sign">Tap where you want to place a signature</string>
 

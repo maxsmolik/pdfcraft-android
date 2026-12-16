@@ -164,9 +164,10 @@
     <string name="home_category_convert">Конвертация</string>
 
     <!-- Tools tab: tool names and one line about each -->
-    <string name="home_tool_add_comment">Добавить комментарий</string>
+    <string name="home_tool_add_comment">Добавить заметку</string>
     <string name="home_about_fill_sign">Добавьте подпись или инициалы в документ</string>
-    <string name="home_about_comment">Комментируйте, выделяйте и рисуйте</string>
+    <string name="home_about_fill_form">Заполняйте поля или ставьте текст и метки на форме</string>
+    <string name="home_about_comment">Добавляйте заметки, выделяйте и рисуйте</string>
     <string name="home_about_read_aloud">Слушайте PDF</string>
     <string name="home_about_create">Превращайте изображения и текст в PDF</string>
     <string name="home_about_scan">Сканируйте бумагу камерой</string>
@@ -433,7 +434,7 @@
     <string name="viewer_hint_underline">Проведите по тексту, чтобы подчеркнуть</string>
     <string name="viewer_hint_strikethrough">Проведите по тексту, чтобы зачеркнуть</string>
     <string name="viewer_hint_draw">Рисуйте одним пальцем, прокручивайте двумя</string>
-    <string name="viewer_hint_comment">Нажмите, где должен быть комментарий</string>
+    <string name="viewer_hint_comment">Нажмите, где должна быть заметка</string>
     <string name="viewer_hint_text">Нажмите, чтобы добавить текст</string>
     <string name="viewer_hint_fill_sign">Нажмите, куда поставить подпись</string>
 

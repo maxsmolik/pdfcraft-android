@@ -2768,6 +2768,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             FileTool.Edit -> enterTool(doc, ViewerTool.Edit)
             FileTool.ReadAloud -> startReadAloud(doc)
             FileTool.FillSign -> enterTool(doc, ViewerTool.FillSign)
+            FileTool.FillForm -> enterFormFill(doc)
             FileTool.Comment -> enterTool(doc, ViewerTool.Comment)
             FileTool.Organize -> { organizing = true; doc.controller.pagesOpen = true }
             FileTool.Compress -> openCompress(doc)
