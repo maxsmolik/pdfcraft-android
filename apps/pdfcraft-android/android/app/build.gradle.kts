@@ -13,15 +13,15 @@ val rustAbis: List<String> =
     providers.gradleProperty("pdfcraft.abis").getOrElse("arm64-v8a,x86_64").split(',').map { it.trim() }.filter { it.isNotEmpty() }
 val minApi = 29
 
-// SMCode versioning: versionName = pdfcraft.appVersion (marketing, e.g. 1.0);
+// SMCode versioning: versionName = pdfcraft.appVersion (marketing, e.g. 1.0; manual only);
 // engine semver stays in pdfcraft.version / Rust engineVersion(); About shows Version, Build, Engine separately.
 // versionCode = androidBuild * 10 + abiDigit (armeabi-v7a 1, arm64-v8a 2, x86_64 3; 0 for multi-ABI).
-// pdfcraft.androidBuild auto-increments on assembleRelease / bundleRelease / installRelease
+// pdfcraft.androidBuild auto-increments on assemble*/bundle*/install* (debug and release)
 // unless -Ppdfcraft.skipBuildBump=true or -Ppdfcraft.androidBuild=N is set on the CLI.
-fun isReleaseTask(): Boolean {
+fun isAppPackageTask(): Boolean {
     val names = gradle.startParameter.taskNames.map { it.substringAfterLast(':').lowercase() }
     return names.any { n ->
-        n == "assemblerelease" || n == "bundlerelease" || n == "installrelease"
+        n.startsWith("assemble") || n.startsWith("bundle") || n.startsWith("install")
     }
 }
 
@@ -34,7 +34,7 @@ val androidBuild: Int = run {
         ?: error("pdfcraft.androidBuild missing (set in gradle.properties)")
     require(current in 1..1_000_000_000) { "pdfcraft.androidBuild must be a positive integer" }
     val skip = providers.gradleProperty("pdfcraft.skipBuildBump").orNull == "true" || fromCli != null
-    if (isReleaseTask() && !skip) {
+    if (isAppPackageTask() && !skip) {
         val next = current + 1
         require(next <= 1_000_000_000) { "pdfcraft.androidBuild overflow" }
         val props = rootProject.file("gradle.properties")
@@ -42,7 +42,7 @@ val androidBuild: Int = run {
         val updated = Regex("""(?m)^pdfcraft\.androidBuild=.*$""").replace(text, "pdfcraft.androidBuild=$next")
         require(updated != text) { "gradle.properties has no pdfcraft.androidBuild= line to bump" }
         props.writeText(updated)
-        logger.lifecycle("pdfcraft.androidBuild: $current → $next (release auto-bump)")
+        logger.lifecycle("pdfcraft.androidBuild: $current → $next (auto-bump)")
         next
     } else {
         current
