@@ -863,7 +863,7 @@
     <string name="toolbar_grid_scan">Скан</string>
     <string name="toolbar_grid_read">Читать\nдокумент</string>
     <string name="toolbar_grid_fill_form">Заполнить\nформу</string>
-    <string name="toolbar_grid_fill_sign">Заполнить\nи подписать</string>
+    <string name="toolbar_grid_fill_sign">Заполнить и\nподписать</string>
     <string name="toolbar_empty_slot">Пустой слот панели</string>
 
     <!-- Customize toolbar: moving tools between the bottom toolbar and More tools -->

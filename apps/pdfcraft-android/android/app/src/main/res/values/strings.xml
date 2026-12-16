@@ -859,7 +859,7 @@
     <string name="toolbar_grid_scan">Scan</string>
     <string name="toolbar_grid_read">Read\ndocument</string>
     <string name="toolbar_grid_fill_form">Fill\nform</string>
-    <string name="toolbar_grid_fill_sign">Fill &amp;\nSign</string>
+    <string name="toolbar_grid_fill_sign">Fill and\nsign</string>
     <string name="toolbar_empty_slot">Empty toolbar slot</string>
 
     <!-- Customize toolbar: moving tools between the bottom toolbar and More tools -->
