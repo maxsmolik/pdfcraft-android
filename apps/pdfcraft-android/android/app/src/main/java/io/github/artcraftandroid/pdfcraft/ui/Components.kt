@@ -402,7 +402,8 @@ fun PdfDialog(
         // the screen behind is shaded 60 % black, as the reference's dialogs leave it
         val window = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         androidx.compose.runtime.SideEffect { window?.setDimAmount(0.6f) }
-        Box(Modifier.fillMaxWidth().padding(horizontal = if (list) 68.dp else 51.dp), contentAlignment = Alignment.Center) {
+        // slightly less side inset than the reference so longer RU confirm labels (Сохранить) fit
+        Box(Modifier.fillMaxWidth().padding(horizontal = if (list) 68.dp else 40.dp), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(if (list) (if (c.dark) Color(0xFF424242) else Color.White) else c.surface)
                     .padding(if (list) PaddingValues(vertical = 8.dp) else PaddingValues(24.dp)),
@@ -414,9 +415,15 @@ fun PdfDialog(
                 content?.invoke(this)
                 if (confirm != null || dismiss != null) {
                     Spacer(Modifier.height(20.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.End)) {
-                        if (dismiss != null) DialogPill(dismiss, filled = false, enabled = true, onClick = onDismissButton)
-                        if (confirm != null) DialogPill(confirm, filled = true, enabled = confirmEnabled, red = destructive, onClick = onConfirm)
+                    // Confirm is measured first (no weight) so labels like "Сохранить" are never clipped;
+                    // the dismiss pill takes leftover space and may ellipsize if the row is tight.
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                        if (dismiss != null) {
+                            DialogPill(dismiss, filled = false, enabled = true, onClick = onDismissButton, modifier = Modifier.weight(1f, fill = false))
+                        }
+                        if (confirm != null) {
+                            DialogPill(confirm, filled = true, enabled = confirmEnabled, red = destructive, onClick = onConfirm)
+                        }
                     }
                 }
             }
@@ -425,16 +432,24 @@ fun PdfDialog(
 }
 
 @Composable
-private fun DialogPill(label: String, filled: Boolean, enabled: Boolean, red: Boolean = false, onClick: () -> Unit) {
+private fun DialogPill(label: String, filled: Boolean, enabled: Boolean, red: Boolean = false, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = pdfColors
     val fill = if (red) c.red else Color(0xFF1473E6)
     Box(
-        Modifier.heightIn(min = 42.dp).widthIn(min = 88.dp).clip(RoundedCornerShape(21.dp))
+        modifier.heightIn(min = 42.dp).widthIn(min = 88.dp).clip(RoundedCornerShape(21.dp))
             .then(if (filled) Modifier.background(if (enabled) fill else c.pressed) else Modifier.border(2.dp, c.textSecondary, RoundedCornerShape(21.dp)))
-            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 18.dp),
+            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (filled) (if (enabled) Color.White else c.textSecondary) else c.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(
+            label,
+            color = if (filled) (if (enabled) Color.White else c.textSecondary) else c.label,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
     }
 }
 
