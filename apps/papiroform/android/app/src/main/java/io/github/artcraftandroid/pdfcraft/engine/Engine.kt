@@ -15,7 +15,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The PdfCraft engine (Rust: `apps/pdfcraft-android`) as the app uses it: one [MobileSession]
+ * The PdfCraft engine (Rust: `apps/papiroform`) as the app uses it: one [MobileSession]
  * and the threads its blocking calls run on. Never call the session from the main thread: tools
  * are quick, renders and saves are not.
  */

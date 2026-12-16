@@ -8,7 +8,7 @@ plugins {
 }
 
 // The Rust half of the app: this Gradle project is the android/ folder of the `pdfcraft-android`
-// crate (apps/pdfcraft-android), which sits in the PdfCraft cargo workspace two folders up.
+// crate (apps/papiroform), which sits in the PdfCraft cargo workspace two folders up.
 val cargoWorkspaceDir: File = rootDir.parentFile.parentFile.parentFile
 val rustAbis: List<String> =
     providers.gradleProperty("pdfcraft.abis").getOrElse("arm64-v8a,x86_64").split(',').map { it.trim() }.filter { it.isNotEmpty() }

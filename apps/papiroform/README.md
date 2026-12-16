@@ -8,7 +8,7 @@ This tree is Max Smolik’s fork of the Android app layout that originated as
 rebranded and extended for SMCode. The engine itself is synced from
 [storytold/pdfcraft](https://github.com/storytold/pdfcraft) via
 [`scripts/sync-from-pdfcraft`](../../scripts/sync-from-pdfcraft.ps1) at the repo root
-(that script does **not** overwrite this `apps/pdfcraft-android` folder).
+(that script does **not** overwrite this `apps/papiroform` folder).
 
 Kotlin package namespace remains `io.github.artcraftandroid.pdfcraft` for less churn against
 upstream; only `applicationId` / product name are PapiroForm.
@@ -56,7 +56,7 @@ You need:
 - OCR models in repo-root `assets/models/` (or `./fetch-models.sh` from this folder)
 
 ```sh
-cd apps/pdfcraft-android/android
+cd apps/papiroform/android
 ./gradlew installDebug -Ppdfcraft.abis=arm64-v8a
 ./gradlew installDebug -Ppdfcraft.abis=x86_64
 ./gradlew assembleRelease -Ppdfcraft.abis=arm64-v8a

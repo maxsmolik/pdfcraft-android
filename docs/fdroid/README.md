@@ -21,7 +21,7 @@ The store listing (title, descriptions, changelogs, icon, screenshots) is in
   (F-Droid's checker rejects the latter), and no baseline profile.
 - **The text-recognition models are in the repository** (`assets/models/`, CC-BY-SA-4.0, with
   their licence and attribution), so the build downloads nothing but source.
-  `apps/pdfcraft-android/fetch-models.sh` fetches them again and checks their SHA-256.
+  `apps/papiroform/fetch-models.sh` fetches them again and checks their SHA-256.
 - **One APK, for 64-bit ARM**, with version code (version code × 10) + 2. F-Droid builds it with
   `pdfcraft.unsigned=true` and compares it with ours.
 
@@ -31,7 +31,7 @@ a local checkout don't matter.
 ## A release
 
 1. Set `pdfcraft.version` and `pdfcraft.versionCode` in
-   `apps/pdfcraft-android/android/gradle.properties` (the build checks they agree: the code is
+   `apps/papiroform/android/gradle.properties` (the build checks they agree: the code is
    `((major·100 + minor)·100 + patch)·100 + (pre-release number, or 99)`, e.g. 0.0.2-beta → 201).
 2. Add `fastlane/metadata/android/en-US/changelogs/<code>2.txt` (at most 500 characters).
 3. Commit, tag `v<version>` and push the tag; the workflow refuses a tag that isn't the version in

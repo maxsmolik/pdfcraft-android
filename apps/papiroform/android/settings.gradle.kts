@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PdfCraft"
+rootProject.name = "PapiroForm"
 include(":app")

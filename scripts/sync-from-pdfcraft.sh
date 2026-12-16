@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sync engine trees from storytold/pdfcraft into this Android checkout.
-# Does not overwrite apps/pdfcraft-android. Restores Android workspace members and pdfcraft.version.
+# Does not overwrite apps/papiroform. Restores Android workspace members and pdfcraft.version.
 # Usage:
 #   ./scripts/sync-from-pdfcraft.sh main
 #   ./scripts/sync-from-pdfcraft.sh v0.23.2
@@ -51,14 +51,14 @@ for f in Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml clippy.toml \
 done
 
 # Restore Android workspace members if missing after Cargo.toml replace.
-if ! grep -q '"apps/pdfcraft-android"' Cargo.toml || ! grep -q '"apps/pdfcraft-android/bindgen"' Cargo.toml; then
+if ! grep -q '"apps/papiroform"' Cargo.toml || ! grep -q '"apps/papiroform/bindgen"' Cargo.toml; then
   echo "Ensuring Android members in Cargo.toml…"
   python3 - <<'PY'
 from pathlib import Path
 import re
 root = Path(".")
 crates = sorted(p.name for p in (root / "crates").iterdir() if p.is_dir())
-members = [f"crates/{c}" for c in crates] + ["apps/pdfcraft-android", "apps/pdfcraft-android/bindgen"]
+members = [f"crates/{c}" for c in crates] + ["apps/papiroform", "apps/papiroform/bindgen"]
 line = "members = [" + ", ".join(f'"{m}"' for m in members) + "]"
 text = root.joinpath("Cargo.toml").read_text()
 text2, n = re.subn(r"(?m)^members\s*=\s*\[[^\]]*\]", line, text, count=1)
@@ -86,7 +86,7 @@ for line in Path("Cargo.toml").read_text().splitlines():
             break
 PY
 )"
-GP="apps/pdfcraft-android/android/gradle.properties"
+GP="apps/papiroform/android/gradle.properties"
 if [[ -n "${VER}" && -f "${GP}" ]]; then
   if grep -q '^pdfcraft\.version=' "${GP}"; then
     sed -i.bak -E "s/^pdfcraft\.version=.*/pdfcraft.version=${VER}/" "${GP}"
@@ -95,4 +95,4 @@ if [[ -n "${VER}" && -f "${GP}" ]]; then
   fi
 fi
 
-echo "Done. Review UniFFI / Android compile breaks, then rebuild. apps/pdfcraft-android was left untouched."
+echo "Done. Review UniFFI / Android compile breaks, then rebuild. apps/papiroform was left untouched."

@@ -1,5 +1,5 @@
-﻿# Sync engine trees from storytold/pdfcraft into this Android checkout.
-# Does not overwrite apps/pdfcraft-android. Restores Android workspace members and pdfcraft.version.
+# Sync engine trees from storytold/pdfcraft into this Android checkout.
+# Does not overwrite apps/papiroform. Restores Android workspace members and pdfcraft.version.
 # Usage:
 #   .\scripts\sync-from-pdfcraft.ps1 -Ref main
 #   .\scripts\sync-from-pdfcraft.ps1 -Ref v0.23.2
@@ -12,7 +12,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path $PSScriptRoot -Parent
 Set-Location $Root
 
-$androidMembers = @("apps/pdfcraft-android", "apps/pdfcraft-android/bindgen")
+$androidMembers = @("apps/papiroform", "apps/papiroform/bindgen")
 $tmp = $null
 
 function Copy-Tree([string]$from, [string]$to) {
@@ -27,17 +27,17 @@ function Copy-Tree([string]$from, [string]$to) {
 function Ensure-AndroidMembers {
     $cargo = Join-Path $Root "Cargo.toml"
     $text = Get-Content $cargo -Raw
-    $needMembers = ($text -notmatch '"apps/pdfcraft-android"') -or ($text -notmatch '"apps/pdfcraft-android/bindgen"')
+    $needMembers = ($text -notmatch '"apps/papiroform"') -or ($text -notmatch '"apps/papiroform/bindgen"')
     if ($needMembers) {
         Write-Host "Ensuring Android members in Cargo.toml…"
         $crateDirs = Get-ChildItem (Join-Path $Root "crates") -Directory | ForEach-Object { "crates/$($_.Name)" }
         $members = @($crateDirs) + $androidMembers | ForEach-Object { "`"$_`"" }
         $memberLine = "members = [" + ($members -join ", ") + "]"
         $text = [regex]::Replace($text, '(?m)^members\s*=\s*\[[^\]]*\]', $memberLine, 1)
-        if ($text -notmatch '"apps/pdfcraft-android"') { throw "could not rewrite members = [...] in Cargo.toml" }
+        if ($text -notmatch '"apps/papiroform"') { throw "could not rewrite members = [...] in Cargo.toml" }
     }
     # storytold lists desktop apps that this Android fork does not ship
-    $defaultLine = 'default-members = ["apps/pdfcraft-android", "apps/pdfcraft-android/bindgen"]'
+    $defaultLine = 'default-members = ["apps/papiroform", "apps/papiroform/bindgen"]'
     if ($text -match '(?m)^default-members\s*=') {
         $text = [regex]::Replace($text, '(?m)^default-members\s*=\s*\[[^\]]*\]', $defaultLine, 1)
     } else {
@@ -55,7 +55,7 @@ function Sync-GradleVersion {
         if ($inPkg -and $line -match '^\[') { break }
         if ($inPkg -and $line -match '^\s*version\s*=\s*"([^"]+)"') { $ver = $Matches[1]; break }
     }
-    $gp = Join-Path $Root "apps/pdfcraft-android/android/gradle.properties"
+    $gp = Join-Path $Root "apps/papiroform/android/gradle.properties"
     if (-not ((Test-Path $gp) -and $ver)) { return }
     $gpText = Get-Content $gp -Raw
     $updated = [regex]::Replace($gpText, '(?m)^pdfcraft\.version=.*$', "pdfcraft.version=$ver")
@@ -108,7 +108,7 @@ try {
     Ensure-AndroidMembers
     Sync-GradleVersion
 
-    Write-Host "Done. Review UniFFI / Android compile breaks, then rebuild. apps/pdfcraft-android was left untouched."
+    Write-Host "Done. Review UniFFI / Android compile breaks, then rebuild. apps/papiroform was left untouched."
 }
 finally {
     if ($tmp -and (Test-Path $tmp)) {

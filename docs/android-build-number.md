@@ -1,6 +1,6 @@
 # Android build number
 
-`pdfcraft.androidBuild` in `apps/pdfcraft-android/android/gradle.properties` is a monotonic integer used for SMCode builds (debug and release).
+`pdfcraft.androidBuild` in `apps/papiroform/android/gradle.properties` is a monotonic integer used for SMCode builds (debug and release).
 
 ## Version fields
 

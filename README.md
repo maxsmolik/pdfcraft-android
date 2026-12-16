@@ -57,7 +57,7 @@ See About → Open-source licences for full OSS attribution shipped in the APK.
 
 ## Versioning
 
-Configured in `apps/pdfcraft-android/android/gradle.properties`. Details: [`docs/android-build-number.md`](docs/android-build-number.md).
+Configured in `apps/papiroform/android/gradle.properties`. Details: [`docs/android-build-number.md`](docs/android-build-number.md).
 
 | Field | Role |
 |---|---|
@@ -72,7 +72,7 @@ Skip a bump with `-Ppdfcraft.skipBuildBump=true`, or pin with `-Ppdfcraft.androi
 
 ## Sync engine from PdfCraft
 
-Pull a newer [storytold/pdfcraft](https://github.com/storytold/pdfcraft) tree into this checkout **without** overwriting `apps/pdfcraft-android`:
+Pull a newer [storytold/pdfcraft](https://github.com/storytold/pdfcraft) tree into this checkout **without** overwriting `apps/papiroform`:
 
 ```powershell
 .\scripts\sync-from-pdfcraft.ps1 -Ref main
@@ -94,18 +94,18 @@ The script replaces `crates/`, `assets/`, and `vendor/`, refreshes root Cargo/at
 Prereqs: Rust (see `rust-toolchain.toml`) + Android targets, [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) `4.1.2`, Android SDK API 37 + NDK `29.0.14206865`, JDK 17+.
 
 ```powershell
-cd apps\pdfcraft-android\android
+cd apps\papiroform\android
 .\gradlew.bat installDebug "-Ppdfcraft.abis=x86_64"       # emulator
 .\gradlew.bat installDebug "-Ppdfcraft.abis=arm64-v8a"    # phone
 .\gradlew.bat assembleRelease "-Ppdfcraft.abis=arm64-v8a"
 .\gradlew.bat bundleRelease "-Ppdfcraft.abis=arm64-v8a"
 ```
 
-Or open `apps/pdfcraft-android/android` in Android Studio and Run.
+Or open `apps/papiroform/android` in Android Studio and Run.
 
-More detail: [`apps/pdfcraft-android/README.md`](apps/pdfcraft-android/README.md).
+More detail: [`apps/papiroform/README.md`](apps/papiroform/README.md).
 
-**Release signing** uses a local PKCS12 under `apps/pdfcraft-android/android/keystore/` and properties in gitignored `local.properties` (or CI env `PDFCRAFT_KEYSTORE*`). Do not commit keystores or passwords.
+**Release signing** uses a local PKCS12 under `apps/papiroform/android/keystore/` and properties in gitignored `local.properties` (or CI env `PDFCRAFT_KEYSTORE*`). Do not commit keystores or passwords.
 
 ---
 
@@ -132,7 +132,7 @@ Compose screens → `AppViewModel` → UniFFI `MobileSession` → PdfCraft autom
 ## Translating
 
 App strings live in
-[`apps/pdfcraft-android/android/app/src/main/res/values/strings.xml`](apps/pdfcraft-android/android/app/src/main/res/values/strings.xml).
+[`apps/papiroform/android/app/src/main/res/values/strings.xml`](apps/papiroform/android/app/src/main/res/values/strings.xml).
 Copy to `values-<lang>/` (e.g. `values-es`, `values-pt-rBR`), keep `name`s and placeholders.
 Users can also pick a language in **Settings → Appearance → Language** (and under system App languages on Android 13+).
 
