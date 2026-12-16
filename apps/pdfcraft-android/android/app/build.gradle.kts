@@ -324,8 +324,9 @@ androidComponents {
         }
         val assetsDir = File(cargoWorkspaceDir, "assets")
         val res = tasks.register<PdfcraftAssets>("pdfcraftResources$name") {
+            // Launcher tile is committed under res/drawable-nodpi (Max's Smcode icon), not
+            // the upstream PdfCraft lion from assets/app-icon.
             val map = mapOf(
-                "app-icon/hicolor/512x512/apps/ai.storyteller.pdfcraft.png" to "drawable-nodpi/ic_launcher_tile.png",
                 "fonts/Inter-Regular.ttf" to "font/inter_regular.ttf",
                 "fonts/Inter-Medium.ttf" to "font/inter_medium.ttf",
                 "fonts/Inter-SemiBold.ttf" to "font/inter_semibold.ttf",

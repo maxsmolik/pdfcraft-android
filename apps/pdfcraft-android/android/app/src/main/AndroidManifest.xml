@@ -37,7 +37,16 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- PDFs other apps open with PdfCraft -->
+        </activity>
+
+        <!-- PDF open / share: document icon in the system chooser (MIME association) -->
+        <activity-alias
+            android:name=".OpenPdf"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:icon="@drawable/ic_pdf_file"
+            android:label="@string/open_with"
+            android:roundIcon="@drawable/ic_pdf_file">
             <intent-filter android:label="@string/open_with">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -46,14 +55,13 @@
                 <data android:scheme="file" />
                 <data android:mimeType="application/pdf" />
             </intent-filter>
-            <!-- PDFs shared to PdfCraft -->
             <intent-filter android:label="@string/open_with">
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/pdf" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <service
             android:name=".ReadAloudService"
