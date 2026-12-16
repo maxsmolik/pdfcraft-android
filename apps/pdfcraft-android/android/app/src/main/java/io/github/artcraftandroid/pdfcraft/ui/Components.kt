@@ -419,17 +419,29 @@ fun PdfDialog(
                 if (confirm != null || dismiss != null || neutral != null) {
                     Spacer(Modifier.height(20.dp))
                     if (neutral != null) {
-                        // Unsaved-changes style: Save full-width on its own row; Cancel | Don't save below
-                        // so long RU labels (Сохранить / Не сохранять) are never clipped.
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (confirm != null) {
-                                DialogPill(confirm, filled = true, enabled = confirmEnabled, red = destructive, onClick = onConfirm, modifier = Modifier.fillMaxWidth(), clipLabel = false)
-                            }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // Unsaved-changes: phone stacks three full-width rows; tablet / wide landscape
+                        // keeps one row so Сохранить / Отмена / Не сохранять stay fully visible.
+                        val config = androidx.compose.ui.platform.LocalConfiguration.current
+                        val wideButtons = config.smallestScreenWidthDp >= 600 || config.screenWidthDp >= 600
+                        if (wideButtons) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (confirm != null) {
+                                    DialogPill(confirm, filled = true, enabled = confirmEnabled, red = destructive, onClick = onConfirm, modifier = Modifier.weight(1f), clipLabel = false)
+                                }
                                 if (dismiss != null) {
                                     DialogPill(dismiss, filled = false, enabled = true, onClick = onDismissButton, modifier = Modifier.weight(1f), clipLabel = false)
                                 }
                                 DialogPill(neutral, filled = false, enabled = true, onClick = onNeutral, modifier = Modifier.weight(1f), clipLabel = false)
+                            }
+                        } else {
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                if (confirm != null) {
+                                    DialogPill(confirm, filled = true, enabled = confirmEnabled, red = destructive, onClick = onConfirm, modifier = Modifier.fillMaxWidth(), clipLabel = false)
+                                }
+                                if (dismiss != null) {
+                                    DialogPill(dismiss, filled = false, enabled = true, onClick = onDismissButton, modifier = Modifier.fillMaxWidth(), clipLabel = false)
+                                }
+                                DialogPill(neutral, filled = false, enabled = true, onClick = onNeutral, modifier = Modifier.fillMaxWidth(), clipLabel = false)
                             }
                         }
                     } else {
