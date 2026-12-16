@@ -57,11 +57,17 @@ val appVersionCode: Int = androidBuild * 10 + when (rustAbis.singleOrNull()) {
     else -> 0
 }
 
-// The release key, when the build is given one (the release workflow passes it from the repository's
-// secrets). Without one a release build is signed with the debug key: it installs, but it can't
-// update a published release; or, with -Ppdfcraft.unsigned=true (F-Droid's build), not signed at
-// all, so the published APK's signature can be checked against it.
-val releaseKeystore: String? = providers.environmentVariable("PDFCRAFT_KEYSTORE").orNull
+// Release signing: env (CI) overrides gitignored local.properties (pdfcraft.keystore*).
+// Without a keystore a release build uses the debug key; -Ppdfcraft.unsigned=true skips signing.
+val localProperties = java.util.Properties().also { props ->
+    val f = rootProject.file("local.properties")
+    if (f.isFile) f.reader().use { props.load(it) }
+}
+fun signingProp(env: String, prop: String): String? =
+    providers.environmentVariable(env).orNull?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty(prop)?.takeIf { it.isNotBlank() }
+
+val releaseKeystore: String? = signingProp("PDFCRAFT_KEYSTORE", "pdfcraft.keystore")
 val unsignedRelease: Boolean = providers.gradleProperty("pdfcraft.unsigned").orNull == "true"
 
 /** rustup's `cargo` (Android Studio may not see rustup's PATH), else `cargo` from PATH; `CARGO` overrides. */
@@ -281,9 +287,9 @@ android {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = file(releaseKeystore)
-                storePassword = providers.environmentVariable("PDFCRAFT_KEYSTORE_PASSWORD").orNull
-                keyAlias = providers.environmentVariable("PDFCRAFT_KEY_ALIAS").orNull
-                keyPassword = providers.environmentVariable("PDFCRAFT_KEY_PASSWORD").orNull
+                storePassword = signingProp("PDFCRAFT_KEYSTORE_PASSWORD", "pdfcraft.keystorePassword")
+                keyAlias = signingProp("PDFCRAFT_KEY_ALIAS", "pdfcraft.keyAlias")
+                keyPassword = signingProp("PDFCRAFT_KEY_PASSWORD", "pdfcraft.keyPassword")
             }
         }
     }
