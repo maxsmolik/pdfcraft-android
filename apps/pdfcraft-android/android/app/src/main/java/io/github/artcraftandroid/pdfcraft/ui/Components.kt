@@ -418,17 +418,30 @@ fun PdfDialog(
                 content?.invoke(this)
                 if (confirm != null || dismiss != null || neutral != null) {
                     Spacer(Modifier.height(20.dp))
-                    // Confirm is measured first (no weight) so labels like "Сохранить" are never clipped;
-                    // other pills take leftover space and may ellipsize if the row is tight.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                        if (dismiss != null) {
-                            DialogPill(dismiss, filled = false, enabled = true, onClick = onDismissButton, modifier = Modifier.weight(1f, fill = false))
+                    if (neutral != null) {
+                        // Unsaved-changes style: Save full-width on its own row; Cancel | Don't save below
+                        // so long RU labels (Сохранить / Не сохранять) are never clipped.
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (confirm != null) {
+                                DialogPill(confirm, filled = true, enabled = confirmEnabled, red = destructive, onClick = onConfirm, modifier = Modifier.fillMaxWidth(), clipLabel = false)
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                if (dismiss != null) {
+                                    DialogPill(dismiss, filled = false, enabled = true, onClick = onDismissButton, modifier = Modifier.weight(1f), clipLabel = false)
+                                }
+                                DialogPill(neutral, filled = false, enabled = true, onClick = onNeutral, modifier = Modifier.weight(1f), clipLabel = false)
+                            }
                         }
-                        if (neutral != null) {
-                            DialogPill(neutral, filled = false, enabled = true, onClick = onNeutral, modifier = Modifier.weight(1f, fill = false))
-                        }
-                        if (confirm != null) {
-                            DialogPill(confirm, filled = true, enabled = confirmEnabled, red = destructive, onClick = onConfirm)
+                    } else {
+                        // Confirm is measured first (no weight) so labels like "Сохранить" are never clipped;
+                        // the dismiss pill takes leftover space and may ellipsize if the row is tight.
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                            if (dismiss != null) {
+                                DialogPill(dismiss, filled = false, enabled = true, onClick = onDismissButton, modifier = Modifier.weight(1f, fill = false))
+                            }
+                            if (confirm != null) {
+                                DialogPill(confirm, filled = true, enabled = confirmEnabled, red = destructive, onClick = onConfirm)
+                            }
                         }
                     }
                 }
@@ -438,13 +451,22 @@ fun PdfDialog(
 }
 
 @Composable
-private fun DialogPill(label: String, filled: Boolean, enabled: Boolean, red: Boolean = false, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun DialogPill(
+    label: String,
+    filled: Boolean,
+    enabled: Boolean,
+    red: Boolean = false,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** When false, show the full label (wrap if needed) instead of a single-line ellipsis. */
+    clipLabel: Boolean = true,
+) {
     val c = pdfColors
     val fill = if (red) c.red else Color(0xFF1473E6)
     Box(
         modifier.heightIn(min = 42.dp).widthIn(min = 88.dp).clip(RoundedCornerShape(21.dp))
             .then(if (filled) Modifier.background(if (enabled) fill else c.pressed) else Modifier.border(2.dp, c.textSecondary, RoundedCornerShape(21.dp)))
-            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp),
+            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = if (clipLabel) 0.dp else 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -452,9 +474,10 @@ private fun DialogPill(label: String, filled: Boolean, enabled: Boolean, red: Bo
             color = if (filled) (if (enabled) Color.White else c.textSecondary) else c.label,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            softWrap = false,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            maxLines = if (clipLabel) 1 else 2,
+            softWrap = !clipLabel,
+            overflow = if (clipLabel) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
 }
