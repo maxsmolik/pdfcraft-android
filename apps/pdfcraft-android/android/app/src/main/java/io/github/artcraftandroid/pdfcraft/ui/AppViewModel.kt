@@ -2350,7 +2350,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         deliver(out, "${doc.title}.$ext", mime)
     }
 
-    /** Every page of [doc] as an image (200 dpi) in Pictures/PdfCraft. */
+    /** Every page of [doc] as an image (200 dpi) in Pictures/PapiroForm. */
     /** Export to images: the format chosen, while its pages are being picked in the page grid. */
     var imageExport by mutableStateOf<String?>(null)
 
@@ -2366,7 +2366,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         doc.controller.pagesOpen = true
     }
 
-    /** Pictures of [pages] (0-based) at 200 dpi, saved to Pictures/PdfCraft or handed to the share sheet. */
+    /** Pictures of [pages] (0-based) at 200 dpi, saved to Pictures/PapiroForm or handed to the share sheet. */
     fun writeImages(doc: OpenDocument, ext: String, pages: List<Int>, share: Boolean) = job(text(R.string.msg_busy_exporting_images)) { eng ->
         val mime = if (ext == "png") "image/png" else "image/jpeg"
         val made = mutableListOf<Pair<File, String>>()
