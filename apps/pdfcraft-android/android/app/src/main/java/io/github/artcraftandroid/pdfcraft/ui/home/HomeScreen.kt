@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -224,8 +225,16 @@ private fun HomeTabScreen(vm: AppViewModel, onBrowse: () -> Unit) {
         Column(Modifier.fillMaxSize().safeTopPadding()) {
             if (vm.selectedFiles.isNotEmpty()) SelectionBar(vm, recent = tab == 0, onDelete = { confirmDeleteSelected = true }) else
             Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.ic_launcher_tile), null, modifier = Modifier.size(40.dp).clip(RoundedCornerShape(9.dp)))
-                Spacer(Modifier.width(12.dp))
+                // 28 dp box (same as before); zoom the tile so the P fills it (less empty margin)
+                Box(Modifier.size(28.dp).clip(RoundedCornerShape(6.dp))) {
+                    Image(
+                        painterResource(R.drawable.ic_launcher_tile),
+                        null,
+                        modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.45f; scaleY = 1.45f },
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
                 Text(stringResource(R.string.app_name), color = c.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Box(
                     Modifier.size(40.dp).clip(CircleShape).background(c.surfaceRaised).clickable { vm.settingsOpen = true }.semantics { contentDescription = settingsLabel },
