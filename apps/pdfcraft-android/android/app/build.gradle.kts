@@ -13,35 +13,46 @@ val rustAbis: List<String> =
     providers.gradleProperty("pdfcraft.abis").getOrElse("arm64-v8a,x86_64").split(',').map { it.trim() }.filter { it.isNotEmpty() }
 val minApi = 29
 
-// The app's version: gradle.properties' pdfcraft.version, or the version tag's when the release
-// workflow builds a release. The version code follows from it (0.0.1-beta → 101, 0.0.1-beta.2 →
-// 102, 0.0.1 → 199, 0.1.0-beta → 10001), so a pre-release comes before its release and every
-// release before the next version's pre-releases; times ten plus the ABI of a one-ABI build
-// (armeabi-v7a 1, arm64-v8a 2, x86_64 3; 0 for several), so each APK of a release has its own code
-// (F-Droid needs that).
-val appVersion: String = providers.gradleProperty("pdfcraft.version").get()
-val appVersionCode: Int = run {
-    val m = requireNotNull(Regex("""(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z-]+?(\.(\d+))?)?""").matchEntire(appVersion)) {
-        "pdfcraft.version $appVersion is not a version like 1.2.3, 1.2.3-beta or 1.2.3-beta.4"
+// SMCode versioning: versionName = "<Cargo workspace.package.version> (<androidBuild>)",
+// versionCode = androidBuild * 10 + abiDigit (armeabi-v7a 1, arm64-v8a 2, x86_64 3; 0 for multi-ABI).
+// pdfcraft.androidBuild auto-increments on assembleRelease / bundleRelease / installRelease
+// unless -Ppdfcraft.skipBuildBump=true or -Ppdfcraft.androidBuild=N is set on the CLI.
+fun isReleaseTask(): Boolean {
+    val names = gradle.startParameter.taskNames.map { it.substringAfterLast(':').lowercase() }
+    return names.any { n ->
+        n == "assemblerelease" || n == "bundlerelease" || n == "installrelease"
     }
-    val (major, minor, patch) = m.groupValues.subList(1, 4).map { it.toInt() }
-    val pre = if (m.groupValues[4].isEmpty()) null else m.groupValues[6].toIntOrNull() ?: 1
-    require(minor < 100 && patch < 100 && (pre ?: 1) in 1..98) {
-        "pdfcraft.version $appVersion: minor and patch must be under 100, and a pre-release's number 1 to 98"
+}
+
+val pdfcraftVersion: String = providers.gradleProperty("pdfcraft.version").get()
+val androidBuild: Int = run {
+    val fromCli = gradle.startParameter.projectProperties["pdfcraft.androidBuild"]
+    val current = (fromCli ?: providers.gradleProperty("pdfcraft.androidBuild").orNull)
+        ?.toIntOrNull()
+        ?: error("pdfcraft.androidBuild missing (set in gradle.properties)")
+    require(current in 1..1_000_000_000) { "pdfcraft.androidBuild must be a positive integer" }
+    val skip = providers.gradleProperty("pdfcraft.skipBuildBump").orNull == "true" || fromCli != null
+    if (isReleaseTask() && !skip) {
+        val next = current + 1
+        require(next <= 1_000_000_000) { "pdfcraft.androidBuild overflow" }
+        val props = rootProject.file("gradle.properties")
+        val text = props.readText()
+        val updated = Regex("""(?m)^pdfcraft\.androidBuild=.*$""").replace(text, "pdfcraft.androidBuild=$next")
+        require(updated != text) { "gradle.properties has no pdfcraft.androidBuild= line to bump" }
+        props.writeText(updated)
+        logger.lifecycle("pdfcraft.androidBuild: $current → $next (release auto-bump)")
+        next
+    } else {
+        current
     }
-    val base = ((major * 100 + minor) * 100 + patch) * 100 + (pre ?: 99)
-    providers.gradleProperty("pdfcraft.versionCode").orNull?.let { listed ->
-        require(listed.trim().toIntOrNull() == base) {
-            "gradle.properties: pdfcraft.versionCode=$listed, but version $appVersion's is $base (set both before tagging)"
-        }
-    }
-    val abi = when (rustAbis.singleOrNull()) {
-        "armeabi-v7a" -> 1
-        "arm64-v8a" -> 2
-        "x86_64" -> 3
-        else -> 0
-    }
-    base * 10 + abi
+}
+
+val appVersion: String = "$pdfcraftVersion ($androidBuild)"
+val appVersionCode: Int = androidBuild * 10 + when (rustAbis.singleOrNull()) {
+    "armeabi-v7a" -> 1
+    "arm64-v8a" -> 2
+    "x86_64" -> 3
+    else -> 0
 }
 
 // The release key, when the build is given one (the release workflow passes it from the repository's
@@ -236,7 +247,8 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "io.github.artcraftandroid.pdfcraft"
+        // Play/store id; Kotlin package stays io.github.artcraftandroid.pdfcraft.
+        applicationId = "com.smcode.pdf"
         minSdk = minApi
         targetSdk = 36
         versionCode = appVersionCode
