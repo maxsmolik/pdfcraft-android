@@ -828,7 +828,11 @@
     <!-- ================================================================== -->
     <!-- Editing tools: Edit PDF, Fill &amp; Sign, comment tools, the quick toolbar, forms -->
     <!-- ================================================================== -->
-    <!-- Bottom toolbar: short tool names under the icons (keep them short; two lines at most) -->
+    <!-- Bottom toolbar: short tool names under the icons (keep them short; two lines at most; use \n for intentional breaks) -->
+    <string name="toolbar_label_more">More</string>
+    <string name="toolbar_label_edit">Edit PDF</string>
+    <string name="toolbar_label_fill_form">Fill\nform</string>
+    <string name="toolbar_label_export">Export</string>
     <!-- Note: the Set password tool's short name on the toolbar -->
     <string name="toolbar_label_password">Password</string>
     <string name="toolbar_label_combine">Combine</string>
@@ -841,6 +845,22 @@
     <string name="toolbar_label_add_text">Add text</string>
     <!-- Note: the same tool's name in More tools, and its one sub-tool (text typed onto the page) -->
     <string name="toolbar_tool_text">Text</string>
+    <!-- More tools grid: short titles with explicit line breaks -->
+    <string name="toolbar_grid_edit">Edit\nPDF</string>
+    <string name="toolbar_grid_comment">Note</string>
+    <string name="toolbar_grid_password">Set\npassword</string>
+    <string name="toolbar_grid_export">Export\nPDF</string>
+    <string name="toolbar_grid_combine">Combine\nfiles</string>
+    <string name="toolbar_grid_compress">Compress\nPDF</string>
+    <string name="toolbar_grid_organize">Page\norder</string>
+    <string name="toolbar_grid_crop">Crop\nedges</string>
+    <string name="toolbar_grid_recognize">Recognize\ntext</string>
+    <string name="toolbar_grid_create">Create\nPDF</string>
+    <string name="toolbar_grid_scan">Scan</string>
+    <string name="toolbar_grid_read">Read\ndocument</string>
+    <string name="toolbar_grid_fill_form">Fill\nform</string>
+    <string name="toolbar_grid_fill_sign">Fill &amp;\nSign</string>
+    <string name="toolbar_empty_slot">Empty toolbar slot</string>
 
     <!-- Customize toolbar: moving tools between the bottom toolbar and More tools -->
     <string name="toolbar_customize">Customize toolbar</string>

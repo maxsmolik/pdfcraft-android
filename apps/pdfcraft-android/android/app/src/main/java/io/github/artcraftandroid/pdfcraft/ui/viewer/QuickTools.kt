@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -72,24 +73,24 @@ import kotlin.math.roundToInt
  * [title] in More tools, [subTools] when it opens a row of sub-tools (the bar's corner mark).
  */
 enum class QuickTool(val id: String, @StringRes val label: Int, @StringRes val title: Int, val icon: ImageVector, val hue: Color, val subTools: Boolean = false) {
-    Edit("edit", R.string.common_tool_edit_pdf, R.string.common_tool_edit_pdf, LucideIcons.FilePenLine, ToolHues.edit),
-    Comment("comment", R.string.common_tool_comment, R.string.common_tool_comment, LucideIcons.MessageSquareText, ToolHues.comment, subTools = true),
+    Edit("edit", R.string.toolbar_label_edit, R.string.toolbar_grid_edit, LucideIcons.FilePenLine, ToolHues.edit),
+    Comment("comment", R.string.common_tool_comment, R.string.toolbar_grid_comment, LucideIcons.MessageSquareText, ToolHues.comment, subTools = true),
     Highlight("highlight", R.string.common_tool_highlight, R.string.common_tool_highlight, LucideIcons.Highlighter, ToolHues.text, subTools = true),
     Draw("draw", R.string.common_tool_draw, R.string.common_tool_draw, LucideIcons.PenLine, ToolHues.sign),
     /** AcroForm fill mode: highlights existing fields; never invents new text boxes. */
-    FillForm("fillform", R.string.forms_fill_form, R.string.forms_fill_form, LucideIcons.SquarePen, ToolHues.sign),
-    FillSign("fillsign", R.string.common_tool_fill_sign, R.string.common_tool_fill_sign, LucideIcons.Signature, ToolHues.sign, subTools = true),
-    Export("export", R.string.common_tool_export, R.string.common_tool_export, LucideIcons.FileOutput, ToolHues.export),
-    Combine("combine", R.string.toolbar_label_combine, R.string.common_tool_combine, LucideIcons.Combine, ToolHues.combine),
-    Compress("compress", R.string.toolbar_label_compress, R.string.common_tool_compress, LucideIcons.FileArchive, ToolHues.compress),
-    Protect("protect", R.string.toolbar_label_password, R.string.common_tool_set_password, LucideIcons.FileLock2, ToolHues.protect),
-    Organize("organize", R.string.toolbar_label_organize, R.string.common_tool_organize, LucideIcons.LayoutGrid, ToolHues.organize),
-    Crop("crop", R.string.toolbar_label_crop, R.string.common_tool_crop, LucideIcons.Crop, ToolHues.crop),
-    Ocr("ocr", R.string.toolbar_label_recognize, R.string.common_tool_recognize_text, LucideIcons.ScanText, ToolHues.ocr),
-    Create("create", R.string.common_tool_create_pdf, R.string.common_tool_create_pdf, LucideIcons.FilePlus2, ToolHues.create),
+    FillForm("fillform", R.string.toolbar_label_fill_form, R.string.toolbar_grid_fill_form, LucideIcons.SquarePen, ToolHues.sign),
+    FillSign("fillsign", R.string.common_tool_fill_sign, R.string.toolbar_grid_fill_sign, LucideIcons.Signature, ToolHues.sign, subTools = true),
+    Export("export", R.string.toolbar_label_export, R.string.toolbar_grid_export, LucideIcons.FileOutput, ToolHues.export),
+    Combine("combine", R.string.toolbar_label_combine, R.string.toolbar_grid_combine, LucideIcons.Combine, ToolHues.combine),
+    Compress("compress", R.string.toolbar_label_compress, R.string.toolbar_grid_compress, LucideIcons.FileArchive, ToolHues.compress),
+    Protect("protect", R.string.toolbar_label_password, R.string.toolbar_grid_password, LucideIcons.FileLock2, ToolHues.protect),
+    Organize("organize", R.string.toolbar_label_organize, R.string.toolbar_grid_organize, LucideIcons.LayoutGrid, ToolHues.organize),
+    Crop("crop", R.string.toolbar_label_crop, R.string.toolbar_grid_crop, LucideIcons.Crop, ToolHues.crop),
+    Ocr("ocr", R.string.toolbar_label_recognize, R.string.toolbar_grid_recognize, LucideIcons.ScanText, ToolHues.ocr),
+    Create("create", R.string.toolbar_grid_create, R.string.toolbar_grid_create, LucideIcons.FilePlus2, ToolHues.create),
     Text("text", R.string.toolbar_label_add_text, R.string.toolbar_tool_text, LucideIcons.Type, ToolHues.text),
-    Scan("scan", R.string.common_tool_scan, R.string.common_tool_scan, LucideIcons.Camera, ToolHues.scan),
-    ReadAloud("readaloud", R.string.common_tool_read_document, R.string.common_tool_read_document, LucideIcons.Volume2, ToolHues.read);
+    Scan("scan", R.string.toolbar_grid_scan, R.string.toolbar_grid_scan, LucideIcons.Camera, ToolHues.scan),
+    ReadAloud("readaloud", R.string.toolbar_grid_read, R.string.toolbar_grid_read, LucideIcons.Volume2, ToolHues.read);
 
     companion object {
         /** The bar as it comes: Fill form for AcroForm fields; Fill & Sign stays in More tools. */
@@ -213,7 +214,12 @@ fun CustomizeToolbar(vm: AppViewModel, onDone: () -> Unit) {
 
     fun drop(t: QuickTool, at: Offset) {
         when {
-            barRect.contains(at) -> toBar(t, bar.count { it != t && (rects[it]?.center?.x ?: 0f) < at.x })
+            barRect.contains(at) -> {
+                // six tool slots + fixed More: drop into the slot under the finger (empty slots count)
+                val slotW = (barRect.width / (slots + 1)).coerceAtLeast(1f)
+                val i = ((at.x - barRect.left) / slotW).toInt().coerceIn(0, slots - 1)
+                toBar(t, i.coerceIn(0, bar.size))
+            }
             gridRect.contains(at) -> {
                 // before the nearest tile, or after it when dropped on its right half
                 val near = grid.filter { it != t }.minByOrNull { (rects[it]?.center ?: Offset.Infinite).minus(at).getDistanceSquared() }
@@ -276,10 +282,14 @@ fun CustomizeToolbar(vm: AppViewModel, onDone: () -> Unit) {
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(8.dp)).background(c.pressed)
                     .onGloballyPositioned { barRect = it.boundsInRoot() },
             ) {
-                val itemW = minOf(72.dp, (maxWidth - 8.dp) / (slots + 1))
+                val itemW = minOf(78.dp, (maxWidth - 8.dp) / (slots + 1))
                 Row(Modifier.fillMaxWidth().heightIn(min = BottomBarHeight), verticalAlignment = Alignment.CenterVertically) {
-                    for (t in bar) Draggable(t) { BarTool(t, itemW) }
-                    Spacer(Modifier.weight(1f))
+                    // filled tools, then dashed empty slots up to 6 so free drop targets stay visible
+                    for (i in 0 until slots) {
+                        val t = bar.getOrNull(i)
+                        if (t != null) Draggable(t) { BarTool(t, itemW) }
+                        else EmptyBarSlot(itemW)
+                    }
                     // More tools always ends the bar
                     Box(Modifier.alpha(0.5f)) { BarTool(null, itemW) }
                 }
@@ -308,7 +318,7 @@ fun CustomizeToolbar(vm: AppViewModel, onDone: () -> Unit) {
     }
 }
 
-/** A tool as the bar shows it: icon over its short label ([tool] null: More tools). */
+/** A tool as the bar shows it: icon over its short label ([tool] null: More). */
 @Composable
 private fun BarTool(tool: QuickTool?, width: androidx.compose.ui.unit.Dp) {
     val c = pdfColors
@@ -317,8 +327,32 @@ private fun BarTool(tool: QuickTool?, width: androidx.compose.ui.unit.Dp) {
         Icon(tool?.icon ?: LucideIcons.LayoutGrid, null, tint = c.icon, modifier = Modifier.size(24.dp))
         Spacer(Modifier.height(6.dp))
         Text(
-            stringResource(tool?.label ?: R.string.common_tool_more_tools), color = c.text, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2,
+            stringResource(tool?.label ?: R.string.toolbar_label_more),
+            color = c.text, fontSize = 11.sp, lineHeight = 12.5.sp, maxLines = 2, softWrap = true,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 1.dp),
+        )
+    }
+}
+
+/** Dashed empty slot in Customize toolbar so free positions up to 6 stay visible as drop targets. */
+@Composable
+private fun EmptyBarSlot(width: androidx.compose.ui.unit.Dp) {
+    val c = pdfColors
+    val empty = stringResource(R.string.toolbar_empty_slot)
+    Column(
+        Modifier.width(width).heightIn(min = BottomBarHeight).semantics { contentDescription = empty },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    ) {
+        Box(
+            Modifier.size(44.dp).drawBehind {
+                val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 1.5.dp.toPx(),
+                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
+                )
+                drawRoundRect(c.textSecondary.copy(alpha = 0.55f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()), style = stroke)
+            },
         )
     }
 }
@@ -332,6 +366,11 @@ private fun GridTool(tool: QuickTool) {
             Icon(tool.icon, null, tint = tool.hue, modifier = Modifier.size(26.dp))
         }
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(tool.title), color = c.text, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 16.sp)
+        Text(
+            stringResource(tool.title), color = c.text, fontSize = 12.sp, textAlign = TextAlign.Center,
+            maxLines = 2, softWrap = true, lineHeight = 13.sp,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+        )
     }
 }

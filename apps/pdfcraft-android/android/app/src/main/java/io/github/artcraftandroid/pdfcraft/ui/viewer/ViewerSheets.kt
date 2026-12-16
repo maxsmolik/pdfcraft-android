@@ -530,7 +530,11 @@ private fun ToolTile(icon: ImageVector, label: String, tint: Color, modifier: Mo
             Icon(icon, null, tint = tint, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.height(11.dp))
-        Text(label, color = c.text, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(horizontal = 2.dp))
+            Text(
+            label, color = c.text, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, softWrap = true,
+            lineHeight = 12.5.sp, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 2.dp).fillMaxWidth(),
+        )
     }
 }
 

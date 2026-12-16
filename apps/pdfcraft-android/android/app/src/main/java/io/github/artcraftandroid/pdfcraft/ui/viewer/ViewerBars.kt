@@ -274,8 +274,8 @@ private fun QuickItem(icon: ImageVector, label: String, onClick: () -> Unit, sub
         // tighter letters its width; lines close together, so a wrapped label stays one block, and
         // a word too wide for its slot (a very large font setting) shrinks rather than splits
         io.github.artcraftandroid.pdfcraft.ui.WordWrapLabel(
-            label, c.label, size = 10.5.sp, lineHeight = 13.sp, letterSpacing = (-0.5).sp,
-            modifier = Modifier.padding(top = 2.5.dp),
+            label, c.label, size = 10.5.sp, lineHeight = 12.5.sp, letterSpacing = (-0.5).sp,
+            modifier = Modifier.padding(top = 2.5.dp).fillMaxWidth(),
         )
     }
 }
@@ -312,7 +312,8 @@ fun QuickToolbar(
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().background(c.surface)) {
         val slots = toolbarSlots(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
         val shown = tools.take(slots)
-        val itemW = minOf(72.dp, (maxWidth - 16.dp) / maxOf(7, shown.size + 1))
+        // a few px wider than before so RU labels like «Выделить» keep their last letters
+        val itemW = minOf(78.dp, (maxWidth - 8.dp) / maxOf(7, shown.size + 1))
         Column(
             Modifier.fillMaxWidth().pointerInput(chips.isNotEmpty()) {
                 if (chips.isEmpty()) return@pointerInput
@@ -347,7 +348,7 @@ fun QuickToolbar(
                 horizontalArrangement = Arrangement.Center,
             ) {
                 for (t in shown) QuickItem(t.icon, stringResource(t.label), { onTool(t) }, subTools = t.subTools, selected = t in selectedTools, width = itemW)
-                QuickItem(LucideIcons.LayoutGrid, stringResource(R.string.common_tool_more_tools), onMoreTools, selected = moreToolsOpen, width = itemW)
+                QuickItem(LucideIcons.LayoutGrid, stringResource(R.string.toolbar_label_more), onMoreTools, selected = moreToolsOpen, width = itemW)
             }
         }
     }

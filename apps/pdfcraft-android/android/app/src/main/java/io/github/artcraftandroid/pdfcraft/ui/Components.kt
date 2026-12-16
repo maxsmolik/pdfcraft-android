@@ -519,12 +519,19 @@ fun WordWrapLabel(
     androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
         val room = constraints.maxWidth
         val scale = remember(text, style, room) {
-            val widest = text.split(' ').filter { it.isNotBlank() }
+            // prefer explicit \n breaks; measure widest word/segment so mid-word wrap is avoided
+            val widest = text.split(Regex("\\s+")).filter { it.isNotBlank() }
                 .maxOfOrNull { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width } ?: 0
             // a little under the exact ratio, so the narrowed word doesn't land a pixel too wide
             if (room == androidx.compose.ui.unit.Constraints.Infinity || widest <= room || widest == 0) 1f
             else (room.toFloat() / widest * 0.97f).coerceAtLeast(minSize.value / size.value)
         }
-        Text(text, style = style.copy(fontSize = size * scale, lineHeight = lineHeight * scale), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        Text(
+            text,
+            style = style.copy(fontSize = size * scale, lineHeight = lineHeight * scale),
+            maxLines = maxLines,
+            softWrap = true,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

@@ -832,12 +832,16 @@
     <!-- ================================================================== -->
     <!-- Editing tools: Edit PDF, Fill &amp; Sign, comment tools, the quick toolbar, forms -->
     <!-- ================================================================== -->
-    <!-- Bottom toolbar: short tool names under the icons (keep them short; two lines at most) -->
+    <!-- Bottom toolbar: short tool names under the icons (keep them short; two lines at most; use \n for intentional breaks) -->
+    <string name="toolbar_label_more">Ещё</string>
+    <string name="toolbar_label_edit">Правка\nPDF</string>
+    <string name="toolbar_label_fill_form">Заполнить\nформу</string>
+    <string name="toolbar_label_export">Экспорт</string>
     <!-- Note: the Set password tool's short name on the toolbar -->
     <string name="toolbar_label_password">Пароль</string>
     <string name="toolbar_label_combine">Объединить</string>
     <string name="toolbar_label_compress">Сжать</string>
-    <string name="toolbar_label_organize">Организовать</string>
+    <string name="toolbar_label_organize">Порядок</string>
     <string name="toolbar_label_crop">Обрезать</string>
     <!-- Note: the Recognize text tool's short name on the toolbar -->
     <string name="toolbar_label_recognize">Распознать</string>
@@ -845,6 +849,22 @@
     <string name="toolbar_label_add_text">Текст</string>
     <!-- Note: the same tool's name in More tools, and its one sub-tool (text typed onto the page) -->
     <string name="toolbar_tool_text">Текст</string>
+    <!-- More tools grid: short titles with explicit line breaks -->
+    <string name="toolbar_grid_edit">Правка\nPDF</string>
+    <string name="toolbar_grid_comment">Заметка</string>
+    <string name="toolbar_grid_password">Задать\nпароль</string>
+    <string name="toolbar_grid_export">Экспорт\nPDF</string>
+    <string name="toolbar_grid_combine">Объединить\nфайлы</string>
+    <string name="toolbar_grid_compress">Сжать\nPDF</string>
+    <string name="toolbar_grid_organize">Порядок\nстраниц</string>
+    <string name="toolbar_grid_crop">Обрезать\nкрая</string>
+    <string name="toolbar_grid_recognize">Распознать\nтекст</string>
+    <string name="toolbar_grid_create">Создать\nPDF</string>
+    <string name="toolbar_grid_scan">Скан</string>
+    <string name="toolbar_grid_read">Читать\nдокумент</string>
+    <string name="toolbar_grid_fill_form">Заполнить\nформу</string>
+    <string name="toolbar_grid_fill_sign">Заполнить\nи подписать</string>
+    <string name="toolbar_empty_slot">Пустой слот панели</string>
 
     <!-- Customize toolbar: moving tools between the bottom toolbar and More tools -->
     <string name="toolbar_customize">Настроить панель</string>
