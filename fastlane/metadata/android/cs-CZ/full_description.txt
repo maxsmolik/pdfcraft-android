@@ -1,6 +1,6 @@
 Nativní aplikace pro Android ke čtení a úpravám PDF, napsaná v Rustu a s otevřeným zdrojovým kódem.
 
-PdfCraft je čtečka a editor PDF pro Android využívající engine PdfCraft. Rozvržením a nástroji se podobá aplikaci Acrobat Reader pro telefony. Vše zůstává v telefonu: bez účtu, bez cloudu.
+PapiroForm je čtečka a editor PDF pro Android využívající engine PapiroForm. Rozvržením a nástroji se podobá aplikaci Acrobat Reader pro telefony. Vše zůstává v telefonu: bez účtu, bez cloudu.
 
 Čtení
 * Plynulé posouvání nebo jednostránkové zobrazení, režim čtení (text přizpůsobený obrazovce), noční režim
@@ -23,6 +23,6 @@ Vytváření souborů
 * Export do formátů Word, RTF, Excel, PowerPoint, JPEG nebo PNG
 * Rozpoznání textu na naskenovaných stránkách
 
-Změny se ukládají zpět do otevřeného souboru. Aplikace funguje na výšku i na šířku, se světlým i tmavým motivem. PdfCraft je v beta verzi.
+Změny se ukládají zpět do otevřeného souboru. Aplikace funguje na výšku i na šířku, se světlým i tmavým motivem. PapiroForm je v beta verzi.
 
-PdfCraft není spojen se společností Adobe a společnost Adobe ho nepodporuje ani neschvaluje. Acrobat je ochranná známka společnosti Adobe Inc.
+PapiroForm není spojen se společností Adobe a společnost Adobe ho nepodporuje ani neschvaluje. Acrobat je ochranná známka společnosti Adobe Inc.

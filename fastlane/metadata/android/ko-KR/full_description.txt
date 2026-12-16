@@ -1,6 +1,6 @@
 Rust로 작성된 Android 네이티브 오픈소스 PDF 리더 및 편집기입니다.
 
-PdfCraft는 PdfCraft 엔진을 기반으로 한 Android용 PDF 리더 및 편집기입니다. 모바일용 Acrobat Reader의 레이아웃과 도구를 따르며, 계정이나 클라우드 없이 모든 작업이 휴대전화 내에서 처리됩니다.
+PapiroForm는 PapiroForm 엔진을 기반으로 한 Android용 PDF 리더 및 편집기입니다. 모바일용 Acrobat Reader의 레이아웃과 도구를 따르며, 계정이나 클라우드 없이 모든 작업이 휴대전화 내에서 처리됩니다.
 
 읽기
 * 연속 보기 또는 한 페이지 보기, 읽기 모드(화면에 맞춘 텍스트 재배치), 야간 모드
@@ -23,6 +23,6 @@ PdfCraft는 PdfCraft 엔진을 기반으로 한 Android용 PDF 리더 및 편집
 * Word, RTF, Excel, PowerPoint, JPEG 또는 PNG로 내보내기
 * 스캔한 페이지의 텍스트 인식
 
-변경 사항은 연 파일에 바로 저장됩니다. 세로 및 가로 화면, 라이트 및 다크 테마를 모두 지원합니다. PdfCraft는 현재 베타 버전입니다.
+변경 사항은 연 파일에 바로 저장됩니다. 세로 및 가로 화면, 라이트 및 다크 테마를 모두 지원합니다. PapiroForm는 현재 베타 버전입니다.
 
-PdfCraft는 Adobe와 제휴하거나 Adobe의 승인을 받은 앱이 아닙니다. Acrobat은 Adobe Inc.의 상표입니다.
+PapiroForm는 Adobe와 제휴하거나 Adobe의 승인을 받은 앱이 아닙니다. Acrobat은 Adobe Inc.의 상표입니다.
