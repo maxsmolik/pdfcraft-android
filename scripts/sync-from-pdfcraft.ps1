@@ -27,15 +27,23 @@ function Copy-Tree([string]$from, [string]$to) {
 function Ensure-AndroidMembers {
     $cargo = Join-Path $Root "Cargo.toml"
     $text = Get-Content $cargo -Raw
-    $needRewrite = ($text -notmatch '"apps/pdfcraft-android"') -or ($text -notmatch '"apps/pdfcraft-android/bindgen"')
-    if (-not $needRewrite) { return }
-    Write-Host "Ensuring Android members in Cargo.toml…"
-    $crateDirs = Get-ChildItem (Join-Path $Root "crates") -Directory | ForEach-Object { "crates/$($_.Name)" }
-    $members = @($crateDirs) + $androidMembers | ForEach-Object { "`"$_`"" }
-    $memberLine = "members = [" + ($members -join ", ") + "]"
-    $updated = [regex]::Replace($text, '(?m)^members\s*=\s*\[[^\]]*\]', $memberLine, 1)
-    if ($updated -eq $text) { throw "could not rewrite members = [...] in Cargo.toml" }
-    Set-Content -Path $cargo -Value $updated -NoNewline
+    $needMembers = ($text -notmatch '"apps/pdfcraft-android"') -or ($text -notmatch '"apps/pdfcraft-android/bindgen"')
+    if ($needMembers) {
+        Write-Host "Ensuring Android members in Cargo.toml…"
+        $crateDirs = Get-ChildItem (Join-Path $Root "crates") -Directory | ForEach-Object { "crates/$($_.Name)" }
+        $members = @($crateDirs) + $androidMembers | ForEach-Object { "`"$_`"" }
+        $memberLine = "members = [" + ($members -join ", ") + "]"
+        $text = [regex]::Replace($text, '(?m)^members\s*=\s*\[[^\]]*\]', $memberLine, 1)
+        if ($text -notmatch '"apps/pdfcraft-android"') { throw "could not rewrite members = [...] in Cargo.toml" }
+    }
+    # storytold lists desktop apps that this Android fork does not ship
+    $defaultLine = 'default-members = ["apps/pdfcraft-android", "apps/pdfcraft-android/bindgen"]'
+    if ($text -match '(?m)^default-members\s*=') {
+        $text = [regex]::Replace($text, '(?m)^default-members\s*=\s*\[[^\]]*\]', $defaultLine, 1)
+    } else {
+        $text = [regex]::Replace($text, '(?m)^(exclude\s*=\s*\[[^\]]*\])', "`$1`n$defaultLine", 1)
+    }
+    Set-Content -Path $cargo -Value $text -NoNewline
 }
 
 function Sync-GradleVersion {

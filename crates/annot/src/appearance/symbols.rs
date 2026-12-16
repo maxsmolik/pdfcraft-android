@@ -1,4 +1,4 @@
-use super::{Dict, Object, PdfString, Rgb, Stream, color, ext_gstate, form, literal, n, nums, rg, rg_stroke, text_width, win_ansi};
+use super::{Dict, Object, PartOpacity, PdfString, Rgb, Stream, color, ext_gstate, form, literal, n, nums, rg, rg_stroke, text_width, win_ansi};
 
 /// The label and colour of a standard rubber stamp name (ISO 32000-2 Table 184), for a stamp
 /// another program wrote without an appearance. Names are matched byte for byte, as PDF names
@@ -51,7 +51,7 @@ pub(crate) fn display_stamp(d: &Dict) -> Option<Stream> {
     // A malformed `/C` falls back to the stamp's own colour rather than hiding the stamp.
     let stroke = color(d, b"C").flatten();
     let mut res = Dict::new();
-    if let Some(gs) = ext_gstate(opacity, false) {
+    if let Some(gs) = ext_gstate(PartOpacity { line: opacity, fill: opacity, text: opacity }, false) {
         res.set(b"ExtGState".to_vec(), Object::Dict(gs));
     }
     // A stamp whose intent (`/IT`, PDF 2.0) is an image or a snapshot has no `/Name` to default.
@@ -425,15 +425,6 @@ pub(super) fn attach_icon(name: &str, col: Rgb) -> String {
             s.push_str("10 2 m 10 9 l S\n6 9 m 14 9 l 14 11 l 12 12 l 12 16 l 13.5 17 l 13.5 18.5 l 6.5 18.5 l 6.5 17 l 8 16 l 8 12 l 6 11 l h f\n");
         }
     }
-    s
-}
-
-/// A voice comment's icon: a microphone on its stand, in a rounded square of the comment's colour.
-pub(super) fn sound_icon(col: Rgb) -> String {
-    let mut s = format!("{}1 1 1 RG 1.4 w 1 j 1 J\n", rg(col));
-    s.push_str("4 1 m 16 1 l 19 1 19 4 19 4 c 19 16 l 19 19 16 19 16 19 c 4 19 l 1 19 1 16 1 16 c 1 4 l 1 1 4 1 4 1 c h f\n");
-    s.push_str("8 11 m 8 15 l 8 17.5 12 17.5 12 15 c 12 11 l 12 8.5 8 8.5 8 11 c h S\n");
-    s.push_str("6 11.5 m 6 7 14 7 14 11.5 c S\n10 7.8 m 10 4.5 l 7.5 4.5 m 12.5 4.5 l S\n");
     s
 }
 

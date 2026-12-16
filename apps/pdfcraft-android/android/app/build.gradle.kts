@@ -340,7 +340,7 @@ androidComponents {
                 File(assetsDir, "fonts/OFL-Inter.txt") to "licences/OFL-Inter.txt",
                 File(assetsDir, "icons/LICENSE-lucide.txt") to "licences/LICENSE-lucide.txt",
                 File(assetsDir, "fonts/OFL-DancingScript.txt") to "licences/OFL-DancingScript.txt",
-                File(cargoWorkspaceDir, "vendor/hayro-interpret/assets/LICENSE_FOXIT") to "licences/LICENSE-foxit.txt",
+                File(assetsDir, "licenses/hayro-interpret/LICENSE_FOXIT") to "licences/LICENSE-foxit.txt",
             )
             files.from(map.keys)
             targets.set(map.mapKeys { (k, _) -> k.name })

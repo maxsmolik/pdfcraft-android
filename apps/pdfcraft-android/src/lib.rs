@@ -585,7 +585,6 @@ impl MobileSession {
             let config = RenderConfig {
                 password: d.password.as_deref().map(Arc::from),
                 hide_comments: d.comments_hidden(),
-                hide_notes: true,
                 ..RenderConfig::default()
             };
             (d.display.clone(), config, d.info.pages.len())
@@ -671,7 +670,7 @@ impl MobileSession {
                     kind: pdfcraft_engine::comment_kind(a).to_string(),
                     author: a.author.clone(),
                     contents: a.contents.clone(),
-                    modified: a.modified_raw.clone().or_else(|| a.modified.clone()),
+                    modified: a.modified_pdf.clone().or_else(|| a.modified.clone()),
                     rect: d.info.pages.get(a.page).map(|p| view_rect(p, a.rect)).unwrap_or_default(),
                     color: a.color.map(rgb),
                     name: a.name.clone(),
@@ -679,8 +678,9 @@ impl MobileSession {
                     state: a.state.clone(),
                     locked: a.locked,
                     fill_sign: a.fill_sign,
-                    opacity: a.opacity,
-                    width: a.width,
+                    // 0.23.2 Annotation no longer exposes /CA or border width; keep UniFFI stable.
+                    opacity: 1.0,
+                    width: None,
                 })
                 .collect()
         })
