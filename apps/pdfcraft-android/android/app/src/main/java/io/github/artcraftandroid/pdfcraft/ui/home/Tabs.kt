@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.annotation.StringRes
 import io.github.artcraftandroid.pdfcraft.R
+import io.github.artcraftandroid.pdfcraft.ui.AppAppearance
 import io.github.artcraftandroid.pdfcraft.ui.AppViewModel
 import io.github.artcraftandroid.pdfcraft.ui.BarIcon
 import io.github.artcraftandroid.pdfcraft.ui.Inter
@@ -74,6 +75,7 @@ import io.github.artcraftandroid.pdfcraft.ui.LucideIcons
 import io.github.artcraftandroid.pdfcraft.ui.PdfSwitch
 import io.github.artcraftandroid.pdfcraft.ui.SheetDivider
 import io.github.artcraftandroid.pdfcraft.ui.SheetRow
+import io.github.artcraftandroid.pdfcraft.ui.ThemeChoice
 import io.github.artcraftandroid.pdfcraft.ui.pdfColors
 import io.github.artcraftandroid.pdfcraft.ui.viewer.ToolHues
 
@@ -340,6 +342,8 @@ fun SettingsScreen(vm: AppViewModel) {
                 "about" -> R.string.home_about_app
                 "help" -> R.string.home_help_support
                 "toolbar" -> R.string.toolbar_customize
+                "language" -> R.string.home_language
+                "theme" -> R.string.home_theme
                 else -> R.string.home_settings
             }), color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         }
@@ -350,9 +354,13 @@ fun SettingsScreen(vm: AppViewModel) {
             }
             "about" -> Column(Modifier.verticalScroll(rememberScrollState())) { About(vm) }
             "help" -> Column(Modifier.verticalScroll(rememberScrollState())) { HelpSupport() }
+            "language" -> Column(Modifier.verticalScroll(rememberScrollState())) { LanguagePicker(vm) }
+            "theme" -> Column(Modifier.verticalScroll(rememberScrollState())) { ThemePicker(vm) }
             else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                 Preferences(
                     vm,
+                    onLanguage = { page = "language" },
+                    onTheme = { page = "theme" },
                     onCustomizeToolbar = { page = "toolbar" },
                     onAbout = { page = "about" },
                     onHelp = { page = "help" },
@@ -377,9 +385,32 @@ private fun HelpSupport() {
 }
 
 @Composable
-private fun Preferences(vm: AppViewModel, onCustomizeToolbar: () -> Unit, onAbout: () -> Unit, onHelp: () -> Unit) {
+private fun Preferences(
+    vm: AppViewModel,
+    onLanguage: () -> Unit,
+    onTheme: () -> Unit,
+    onCustomizeToolbar: () -> Unit,
+    onAbout: () -> Unit,
+    onHelp: () -> Unit,
+) {
     val c = pdfColors
     var authorDialog by remember { mutableStateOf(false) }
+    Section(stringResource(R.string.home_section_appearance))
+    val languageValue = AppAppearance.languageLabel(vm.appLocale) ?: stringResource(R.string.home_language_system)
+    SheetRow(LucideIcons.Languages, stringResource(R.string.home_language), onLanguage, chevron = true) {
+        Text(languageValue, color = c.textSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    val themeValue = stringResource(
+        when (vm.theme) {
+            ThemeChoice.System -> R.string.home_theme_system
+            ThemeChoice.Light -> R.string.home_theme_light
+            ThemeChoice.Dark -> R.string.home_theme_dark
+        },
+    )
+    SheetRow(LucideIcons.Contrast, stringResource(R.string.home_theme), onTheme, chevron = true) {
+        Text(themeValue, color = c.textSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    SheetDivider()
     Section(stringResource(R.string.home_section_toolbar))
     SheetRow(LucideIcons.LayoutGrid, stringResource(R.string.home_customize_toolbar), onCustomizeToolbar, chevron = true)
     Text(stringResource(R.string.home_customize_toolbar_body), color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp))
@@ -458,6 +489,39 @@ private fun Preferences(vm: AppViewModel, onCustomizeToolbar: () -> Unit, onAbou
 
 /** PapiroForm Android source (Max's fork): help, issues, and About → Android. */
 private const val APP_REPO = "https://github.com/maxsmolik/pdfcraft-android"
+
+@Composable
+private fun LanguagePicker(vm: AppViewModel) {
+    val system = stringResource(R.string.home_language_system)
+    AppAppearance.languageTags.forEach { tag ->
+        val label = AppAppearance.languageLabel(tag) ?: system
+        SheetRow(null, label, { vm.updateAppLocale(tag) }, checked = vm.appLocale == tag)
+    }
+    Spacer(Modifier.height(24.dp))
+}
+
+@Composable
+private fun ThemePicker(vm: AppViewModel) {
+    SheetRow(
+        LucideIcons.Monitor,
+        stringResource(R.string.home_theme_system),
+        { vm.setThemeChoice(ThemeChoice.System) },
+        checked = vm.theme == ThemeChoice.System,
+    )
+    SheetRow(
+        LucideIcons.Sun,
+        stringResource(R.string.home_theme_light),
+        { vm.setThemeChoice(ThemeChoice.Light) },
+        checked = vm.theme == ThemeChoice.Light,
+    )
+    SheetRow(
+        LucideIcons.Moon,
+        stringResource(R.string.home_theme_dark),
+        { vm.setThemeChoice(ThemeChoice.Dark) },
+        checked = vm.theme == ThemeChoice.Dark,
+    )
+    Spacer(Modifier.height(24.dp))
+}
 
 @Composable
 private fun Section(title: String) {

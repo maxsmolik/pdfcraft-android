@@ -203,6 +203,13 @@
     <string name="home_leaving_body">Une page web va s\'ouvrir dans votre navigateur.</string>
 
     <!-- Settings: Preferences -->
+    <string name="home_section_appearance">Apparence</string>
+    <string name="home_language">Langue</string>
+    <string name="home_language_system">Par défaut du système</string>
+    <string name="home_theme">Thème</string>
+    <string name="home_theme_system">Suivre le système</string>
+    <string name="home_theme_light">Clair</string>
+    <string name="home_theme_dark">Sombre</string>
     <string name="home_section_notifications">Notifications</string>
     <string name="home_no_notifications">PapiroForm n\'envoie pas de notifications.</string>
     <string name="home_section_suggestions">Suggestions automatiques</string>

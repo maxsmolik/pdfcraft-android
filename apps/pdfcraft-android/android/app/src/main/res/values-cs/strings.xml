@@ -154,6 +154,13 @@
     <string name="home_leaving_title">Opouštíte PapiroForm</string>
     <string name="home_continue">Pokračovat</string>
     <string name="home_leaving_body">Otevře se webová stránka v prohlížeči.</string>
+    <string name="home_section_appearance">Vzhled</string>
+    <string name="home_language">Jazyk</string>
+    <string name="home_language_system">Podle systému</string>
+    <string name="home_theme">Motiv</string>
+    <string name="home_theme_system">Podle systému</string>
+    <string name="home_theme_light">Světlý</string>
+    <string name="home_theme_dark">Tmavý</string>
     <string name="home_section_notifications">Oznámení</string>
     <string name="home_no_notifications">PapiroForm neposílá oznámení.</string>
     <string name="home_section_suggestions">Automatické návrhy</string>

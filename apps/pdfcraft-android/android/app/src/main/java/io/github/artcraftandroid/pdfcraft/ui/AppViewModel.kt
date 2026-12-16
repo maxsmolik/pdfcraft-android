@@ -1074,12 +1074,27 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /** The app's theme (Preferences ▸ Theme): the system's, or always light or dark. */
-    var theme by mutableStateOf(runCatching { ThemeChoice.valueOf(appPrefs.getString("theme", "System") ?: "System") }.getOrDefault(ThemeChoice.System))
+    var theme by mutableStateOf(AppAppearance.readTheme(appPrefs))
         private set
 
     fun setThemeChoice(t: ThemeChoice) {
         theme = t
-        appPrefs.edit().putString("theme", t.name).apply()
+        appPrefs.edit().putString(AppAppearance.KEY_THEME, t.name).apply()
+        AppAppearance.applyTheme(t)
+    }
+
+    /**
+     * Preferences ▸ Language: empty follows the device; otherwise a shipped BCP-47 tag
+     * (en, ru, de, …). Applied via [AppCompatDelegate.setApplicationLocales].
+     */
+    var appLocale by mutableStateOf(appPrefs.getString(AppAppearance.KEY_LOCALE, "") ?: "")
+        private set
+
+    fun updateAppLocale(tag: String) {
+        val normalized = if (tag in AppAppearance.languageTags) tag else ""
+        appLocale = normalized
+        appPrefs.edit().putString(AppAppearance.KEY_LOCALE, normalized).apply()
+        AppAppearance.applyLocale(normalized)
     }
 
     /**

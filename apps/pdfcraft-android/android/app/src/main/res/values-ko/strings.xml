@@ -203,6 +203,13 @@
     <string name="home_leaving_body">브라우저에서 웹 페이지를 엽니다.</string>
 
     <!-- Settings: Preferences -->
+    <string name="home_section_appearance">모양</string>
+    <string name="home_language">언어</string>
+    <string name="home_language_system">시스템 기본값</string>
+    <string name="home_theme">테마</string>
+    <string name="home_theme_system">시스템 설정 따르기</string>
+    <string name="home_theme_light">밝게</string>
+    <string name="home_theme_dark">어둡게</string>
     <string name="home_section_notifications">알림</string>
     <string name="home_no_notifications">PapiroForm는 알림을 보내지 않습니다.</string>
     <string name="home_section_suggestions">자동 추천</string>

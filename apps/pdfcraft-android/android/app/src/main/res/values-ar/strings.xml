@@ -165,6 +165,13 @@
     <string name="home_leaving_title">مغادرة PapiroForm</string>
     <string name="home_continue">متابعة</string>
     <string name="home_leaving_body">سيُفتح موقع في متصفحك.</string>
+    <string name="home_section_appearance">المظهر</string>
+    <string name="home_language">اللغة</string>
+    <string name="home_language_system">افتراضي النظام</string>
+    <string name="home_theme">السمة</string>
+    <string name="home_theme_system">متابعة النظام</string>
+    <string name="home_theme_light">فاتح</string>
+    <string name="home_theme_dark">داكن</string>
     <string name="home_section_notifications">الإشعارات</string>
     <string name="home_no_notifications">لا يرسل PapiroForm إشعارات.</string>
     <string name="home_section_suggestions">الاقتراحات التلقائية</string>

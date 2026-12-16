@@ -3,6 +3,7 @@ package io.github.artcraftandroid.pdfcraft
 import android.app.Application
 import android.content.ComponentCallbacks2
 import io.github.artcraftandroid.pdfcraft.engine.Engine
+import io.github.artcraftandroid.pdfcraft.ui.AppAppearance
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +19,8 @@ class PdfcraftApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // theme + app language before any activity inflates
+        AppAppearance.applyStored(getSharedPreferences(AppAppearance.PREFS, MODE_PRIVATE))
         initText(this)
     }
 

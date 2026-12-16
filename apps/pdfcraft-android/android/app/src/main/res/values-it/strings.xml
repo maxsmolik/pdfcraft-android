@@ -211,6 +211,13 @@
 
     <!-- Preferenze -->
 
+    <string name="home_section_appearance">Aspetto</string>
+    <string name="home_language">Lingua</string>
+    <string name="home_language_system">Predefinita di sistema</string>
+    <string name="home_theme">Tema</string>
+    <string name="home_theme_system">Come sistema</string>
+    <string name="home_theme_light">Chiaro</string>
+    <string name="home_theme_dark">Scuro</string>
     <string name="home_section_notifications">Notifiche</string>
     <string name="home_no_notifications">PapiroForm non invia notifiche.</string>
     <string name="home_section_suggestions">Suggerimenti automatici</string>

@@ -148,6 +148,13 @@
     <string name="home_leaving_title">Saindo do PapiroForm</string>
     <string name="home_continue">Continuar</string>
     <string name="home_leaving_body">Isso abrirá uma página da Web no seu navegador.</string>
+    <string name="home_section_appearance">Aparência</string>
+    <string name="home_language">Idioma</string>
+    <string name="home_language_system">Padrão do sistema</string>
+    <string name="home_theme">Tema</string>
+    <string name="home_theme_system">Seguir o sistema</string>
+    <string name="home_theme_light">Claro</string>
+    <string name="home_theme_dark">Escuro</string>
     <string name="home_section_notifications">Notificações</string>
     <string name="home_no_notifications">O PapiroForm não envia notificações.</string>
     <string name="home_section_suggestions">Sugestões automáticas</string>

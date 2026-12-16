@@ -211,6 +211,13 @@
     <string name="home_leaving_body">Откроется веб-страница в браузере.</string>
 
     <!-- Settings: Preferences -->
+    <string name="home_section_appearance">Внешний вид</string>
+    <string name="home_language">Язык</string>
+    <string name="home_language_system">Системный</string>
+    <string name="home_theme">Тема</string>
+    <string name="home_theme_system">Как в системе</string>
+    <string name="home_theme_light">Светлая</string>
+    <string name="home_theme_dark">Тёмная</string>
     <string name="home_section_notifications">Уведомления</string>
     <string name="home_no_notifications">PapiroForm не отправляет уведомления.</string>
     <string name="home_section_suggestions">Автоподсказки</string>
