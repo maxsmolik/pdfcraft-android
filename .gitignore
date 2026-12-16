@@ -6,3 +6,8 @@
 .claude/
 # the phone parity tracker stays on this computer, out of the repo
 /docs/parity-mobile.md
+
+# Local emulator smoke artifacts
+.emu-install.log
+.emu-home.png
+
