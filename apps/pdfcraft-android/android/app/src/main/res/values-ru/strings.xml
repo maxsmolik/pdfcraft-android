@@ -856,7 +856,7 @@
     <!-- Note: the same tool's name in More tools, and its one sub-tool (text typed onto the page) -->
     <string name="toolbar_tool_text">Текст</string>
     <!-- More tools grid: short titles with explicit line breaks -->
-    <string name="toolbar_grid_edit">изменить pdf</string>
+    <string name="toolbar_grid_edit">Изменить\nPDF</string>
     <string name="toolbar_grid_comment">Заметка</string>
     <string name="toolbar_grid_password">Задать\nпароль</string>
     <string name="toolbar_grid_export">Экспорт\nPDF</string>
