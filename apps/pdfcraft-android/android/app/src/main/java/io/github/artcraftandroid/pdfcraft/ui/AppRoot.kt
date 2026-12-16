@@ -142,6 +142,18 @@ fun AppRoot(vm: AppViewModel, onBrowse: () -> Unit, onPickSignatureImage: () -> 
                     PdfField(name, { name = it }, stringResource(R.string.common_your_name))
                 }
             }
+            vm.closePrompt?.let { d ->
+                PdfDialog(
+                    onDismiss = { vm.answerClose(null) },
+                    title = stringResource(R.string.root_save_changes_title),
+                    confirm = stringResource(R.string.common_save),
+                    onConfirm = { vm.answerClose(true) },
+                    dismiss = stringResource(R.string.common_cancel),
+                    onDismissButton = { vm.answerClose(null) },
+                    neutral = stringResource(R.string.root_discard),
+                    onNeutral = { vm.answerClose(false) },
+                ) { Text(stringResource(R.string.root_save_changes_body, d.name), color = c.text, fontSize = 14.sp) }
+            }
             vm.readOnlyPrompt?.let { d ->
                 PdfDialog(
                     onDismiss = { vm.answerReadOnly(null) }, title = stringResource(R.string.root_read_only_title),

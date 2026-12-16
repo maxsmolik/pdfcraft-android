@@ -268,22 +268,49 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     var readOnlyPrompt by mutableStateOf<OpenDocument?>(null)
         private set
 
-    /** Leave the viewer: changes are saved first, as the reference does (no prompt). */
+    /** Dirty document waiting for Save / Don't save / Cancel before leaving the viewer. */
+    var closePrompt by mutableStateOf<OpenDocument?>(null)
+        private set
+
+    /**
+     * Leave the viewer. With unsaved edits (form fill, annotations, …), ask first — same idea as
+     * desktop PdfCraft's close prompt. Clean documents close straight away.
+     */
     fun closeDocument() {
         val doc = document ?: return
-        val eng = engine ?: return
+        if (closePrompt != null || readOnlyPrompt != null) return
         if (doc.controller.tool != ViewerTool.None) leaveTool(doc)
-        viewModelScope.launch {
-            // changes the file's place can't take (known read-only, or found so now) are offered as a copy
-            if ((doc.info.dirty || doc.notWrittenBack) && (!doc.writable || !save(doc, quiet = true))) {
-                readOnlyPrompt = doc
-                return@launch
+        if (doc.controller.formFillMode) leaveFormFill(doc)
+        if (doc.info.dirty || doc.notWrittenBack) {
+            closePrompt = doc
+            return
+        }
+        finishClose(doc)
+    }
+
+    /**
+     * Answer the unsaved-changes prompt: [save] true = save then close, false = discard, null = stay.
+     * A save that can't write back falls through to the read-only Save a copy prompt.
+     */
+    fun answerClose(save: Boolean?) {
+        val doc = closePrompt ?: return
+        closePrompt = null
+        when (save) {
+            null -> return
+            true -> {
+                if (!doc.writable) {
+                    readOnlyPrompt = doc
+                    return
+                }
+                viewModelScope.launch {
+                    if (!save(doc, quiet = true)) {
+                        readOnlyPrompt = doc
+                        return@launch
+                    }
+                    finishClose(doc)
+                }
             }
-            document = null
-            saveAndClose(eng, doc)
-            readingMode = false
-            refreshRecents()
-            if (doc.fromOtherApp) leave.trySend(Unit)
+            false -> finishClose(doc)
         }
     }
 
@@ -298,6 +325,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 document = null
                 viewModelScope.launch {
                     closeQuietly(eng, doc)
+                    readingMode = false
                     refreshRecents()
                     if (doc.fromOtherApp) leave.trySend(Unit)
                 }
@@ -306,6 +334,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 document = null
                 viewModelScope.launch {
                     closeQuietly(eng, doc)
+                    readingMode = false
                     refreshRecents()
                     if (doc.fromOtherApp) leave.trySend(Unit)
                 }
@@ -313,7 +342,30 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
-    private suspend fun saveAndClose(eng: Engine, doc: OpenDocument) {
+    /**
+     * Tear down the viewer for [doc]. Still-dirty means Don't save was chosen; otherwise the file
+     * is clean (or was just saved) and [saveAndClose] records the close spot.
+     */
+    private fun finishClose(doc: OpenDocument) {
+        val eng = engine ?: return
+        document = null
+        closePrompt = null
+        viewModelScope.launch {
+            if (doc.info.dirty || doc.notWrittenBack) {
+                // Don't save: keep recents page, drop the working copy's edits
+                rememberCloseSpot(doc)
+                closeQuietly(eng, doc)
+            } else {
+                saveAndClose(eng, doc)
+            }
+            readingMode = false
+            refreshRecents()
+            if (doc.fromOtherApp) leave.trySend(Unit)
+        }
+    }
+
+    /** Remember where the reader left the page (and Reading Mode), before the document closes. */
+    private suspend fun rememberCloseSpot(doc: OpenDocument) {
         val reading = readingMode
         val pending = pendingPage
         // the spot at the screen's top-left and the zoom, to reopen there (as the reference does)
@@ -329,6 +381,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 }
             }
         }
+    }
+
+    private suspend fun saveAndClose(eng: Engine, doc: OpenDocument) {
+        rememberCloseSpot(doc)
         save(doc)
         // Recent shows the size the file has now, not the size it had when opened
         withContext(Dispatchers.IO) {

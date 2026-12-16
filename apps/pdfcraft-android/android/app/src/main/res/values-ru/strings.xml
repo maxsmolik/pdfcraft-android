@@ -353,9 +353,14 @@
     <string name="root_skip">Пропустить</string>
     <string name="root_author_prompt_body">Добавьте имя, чтобы было видно, кто оставил комментарий. Позже его можно изменить в настройках.</string>
 
+    <!-- App dialogs: unsaved changes when leaving the viewer -->
+    <string name="root_save_changes_title">Сохранить изменения?</string>
+    <!-- %1$s is the file name -->
+    <string name="root_save_changes_body">Сохранить изменения в «%1$s» перед закрытием? Без сохранения изменения будут потеряны.</string>
+
     <!-- App dialogs: a file that can't be written back -->
     <string name="root_read_only_title">Файл только для чтения</string>
-    <!-- Verb: throw the changes away -->
+    <!-- Verb: throw the changes away / close without saving -->
     <string name="root_discard">Не сохранять</string>
     <!-- %1$s is the file name -->
     <string name="root_read_only_body">Изменения в %1$s нельзя сохранить на месте файла. Сохраните копию, чтобы их сохранить.</string>

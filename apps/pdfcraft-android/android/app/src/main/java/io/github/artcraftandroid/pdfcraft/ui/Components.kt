@@ -389,6 +389,9 @@ fun PdfDialog(
     confirmEnabled: Boolean = true,
     dismiss: String? = stringResource(R.string.common_cancel),
     onDismissButton: () -> Unit = onDismiss,
+    /** Optional middle action (e.g. Don't save on the unsaved-changes prompt). */
+    neutral: String? = null,
+    onNeutral: () -> Unit = {},
     destructive: Boolean = false,
     /** A choice list's card: lighter grey, narrower, no padding of its own. */
     list: Boolean = false,
@@ -413,13 +416,16 @@ fun PdfDialog(
                     Spacer(Modifier.height(10.dp))
                 }
                 content?.invoke(this)
-                if (confirm != null || dismiss != null) {
+                if (confirm != null || dismiss != null || neutral != null) {
                     Spacer(Modifier.height(20.dp))
                     // Confirm is measured first (no weight) so labels like "Сохранить" are never clipped;
-                    // the dismiss pill takes leftover space and may ellipsize if the row is tight.
+                    // other pills take leftover space and may ellipsize if the row is tight.
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                         if (dismiss != null) {
                             DialogPill(dismiss, filled = false, enabled = true, onClick = onDismissButton, modifier = Modifier.weight(1f, fill = false))
+                        }
+                        if (neutral != null) {
+                            DialogPill(neutral, filled = false, enabled = true, onClick = onNeutral, modifier = Modifier.weight(1f, fill = false))
                         }
                         if (confirm != null) {
                             DialogPill(confirm, filled = true, enabled = confirmEnabled, red = destructive, onClick = onConfirm)

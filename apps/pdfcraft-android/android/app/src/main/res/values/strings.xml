@@ -354,10 +354,15 @@
     <string name="root_skip">Skip</string>
     <string name="root_author_prompt_body">Add a name to show who made each comment. You can change it later in Preferences.</string>
 
+    <!-- App dialogs: unsaved changes when leaving the viewer -->
+    <string name="root_save_changes_title">Save changes?</string>
+    <!-- %1$s is the file name -->
+    <string name="root_save_changes_body">Save changes to %1$s before closing? Your changes will be lost if you don\'t save them.</string>
+
     <!-- App dialogs: a file that can't be written back -->
     <string name="root_read_only_title">File is read-only</string>
-    <!-- Verb: throw the changes away -->
-    <string name="root_discard">Discard</string>
+    <!-- Verb: throw the changes away / close without saving -->
+    <string name="root_discard">Don\'t save</string>
     <!-- %1$s is the file name -->
     <string name="root_read_only_body">Your changes to %1$s can\'t be saved where the file is. Save a copy to keep them.</string>
 
