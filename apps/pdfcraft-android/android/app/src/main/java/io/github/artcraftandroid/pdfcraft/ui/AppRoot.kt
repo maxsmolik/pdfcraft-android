@@ -252,11 +252,24 @@ private fun LicencesScreen(vm: AppViewModel) {
     val c = pdfColors
     val context = LocalContext.current
     androidx.activity.compose.BackHandler { vm.showLicences = false }
-    // the full texts of the bundled notices, in the order of the entries below
-    val texts = remember {
-        listOf("LICENSE-lucide.txt", "OFL-Inter.txt", "OFL-DancingScript.txt", "LICENSE-foxit.txt", "LICENSE-adobe-cmaps.txt").map { name ->
-            readLicenceAsset(context, name)
-        }
+    // Full texts bundled into assets/licences (Gradle pdfcraftLicences* + committed Adobe CMaps).
+    val docs = remember {
+        listOf(
+            "LICENSE-MIT.txt",
+            "LICENSE-APACHE.txt",
+            "NOTICE.txt",
+            "MPL-2.0.txt",
+            "LICENSE-lucide.txt",
+            "OFL-Inter.txt",
+            "OFL-DancingScript.txt",
+            "LICENSE-foxit.txt",
+            "LICENSE-adobe-cmaps.txt",
+            "CC-BY-SA-4.0.txt",
+            "ICU4X-LICENSE.txt",
+            "hayro-LICENSE-MIT.txt",
+            "hayro-LICENSE-APACHE.txt",
+            "CGATS_LICENSE.txt",
+        ).map { name -> name to readLicenceAsset(context, name) }
     }
     Column(Modifier.fillMaxSize().background(c.surface).safeTopPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -269,8 +282,14 @@ private fun LicencesScreen(vm: AppViewModel) {
                 Text(name, color = c.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp))
                 Text(licence, color = c.textSecondary, fontSize = 13.sp)
             }
+            @Composable
+            fun fullText(title: String, body: String) {
+                if (body.isBlank()) return
+                Text(title, color = c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 20.dp))
+                Text(body, color = c.textSecondary, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+            }
             entry(stringResource(R.string.root_licence_pdfcraft), stringResource(R.string.root_licence_pdfcraft_terms))
-            entry("UniFFI", "MPL-2.0, Mozilla")
+            entry("UniFFI", stringResource(R.string.root_licence_uniffi_terms))
             entry("JNA", "Apache-2.0")
             entry("AndroidX, Jetpack Compose, Kotlin coroutines", "Apache-2.0")
             entry(stringResource(R.string.root_licence_lucide), "ISC, Lucide Contributors")
@@ -280,10 +299,22 @@ private fun LicencesScreen(vm: AppViewModel) {
             entry(stringResource(R.string.root_licence_cmaps), "BSD-3-Clause, Adobe")
             entry(stringResource(R.string.root_licence_ocrs), stringResource(R.string.root_licence_ocrs_terms))
             entry(stringResource(R.string.root_licence_rust), stringResource(R.string.root_licence_rust_terms))
-            for (licence in texts.filter { it.isNotBlank() }) {
-                Spacer(Modifier.height(20.dp))
-                Text(licence, color = c.textSecondary, fontSize = 11.sp)
-            }
+            entry(stringResource(R.string.root_licence_icu), stringResource(R.string.root_licence_icu_terms))
+            fullText(stringResource(R.string.root_licence_doc_mit), docs[0].second)
+            fullText(stringResource(R.string.root_licence_doc_apache), docs[1].second)
+            fullText(stringResource(R.string.root_licence_doc_notice), docs[2].second)
+            fullText(stringResource(R.string.root_licence_doc_mpl), docs[3].second)
+            Text(stringResource(R.string.root_licence_uniffi_source_offer), color = c.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+            fullText(stringResource(R.string.root_licence_lucide), docs[4].second)
+            fullText(stringResource(R.string.root_licence_inter), docs[5].second)
+            fullText(stringResource(R.string.root_licence_dancing_script), docs[6].second)
+            fullText(stringResource(R.string.root_licence_foxit), docs[7].second)
+            fullText(stringResource(R.string.root_licence_cmaps), docs[8].second)
+            fullText(stringResource(R.string.root_licence_ocrs), docs[9].second)
+            fullText(stringResource(R.string.root_licence_icu), docs[10].second)
+            fullText(stringResource(R.string.root_licence_hayro_mit), docs[11].second)
+            fullText(stringResource(R.string.root_licence_hayro_apache), docs[12].second)
+            fullText(stringResource(R.string.root_licence_cgats), docs[13].second)
             Spacer(Modifier.height(32.dp))
         }
     }

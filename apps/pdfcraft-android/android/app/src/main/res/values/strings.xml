@@ -402,7 +402,18 @@
     <string name="root_licence_ocrs">Text recognition models (ocrs)</string>
     <string name="root_licence_ocrs_terms">CC-BY-SA-4.0, Robert Knight; trained on HierText</string>
     <string name="root_licence_rust">hayro, lopdf, boa and the engine\'s other Rust dependencies</string>
-    <string name="root_licence_rust_terms">MIT, Apache-2.0 and compatible licences; see NOTICE in the source</string>
+    <string name="root_licence_rust_terms">MIT, Apache-2.0 and compatible licences; full NOTICE and hayro licence texts below</string>
+    <string name="root_licence_uniffi_terms">MPL-2.0, Mozilla; full licence and source offer below</string>
+    <string name="root_licence_uniffi_source_offer">MPL source offer: UniFFI (https://github.com/mozilla/uniffi-rs) is used under MPL-2.0. Kotlin bindings are generated at build time from that project; corresponding MPL-covered source is available at that repository.</string>
+    <string name="root_licence_icu">ICU4X segmenter data</string>
+    <string name="root_licence_icu_terms">Unicode-3.0; full licence below</string>
+    <string name="root_licence_doc_mit">LICENSE-MIT (PdfCraft)</string>
+    <string name="root_licence_doc_apache">LICENSE-APACHE (PdfCraft)</string>
+    <string name="root_licence_doc_notice">NOTICE</string>
+    <string name="root_licence_doc_mpl">MPL-2.0 (UniFFI)</string>
+    <string name="root_licence_hayro_mit">hayro LICENSE-MIT</string>
+    <string name="root_licence_hayro_apache">hayro LICENSE-APACHE</string>
+    <string name="root_licence_cgats">CGATS colour profile (CC0)</string>
 
     <!-- Shared controls -->
     <!-- Accessibility label of the area behind a bottom sheet -->

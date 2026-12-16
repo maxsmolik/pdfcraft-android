@@ -138,7 +138,8 @@ abstract class UniffiBindgen : DefaultTask() {
  * folder.
  */
 abstract class PdfcraftAssets : DefaultTask() {
-    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val files: ConfigurableFileCollection
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val files: ConfigurableFileCollection
+    /** Destination path under [outputDir], keyed by source absolute path (preferred) or file name. */
     @get:Input abstract val targets: MapProperty<String, String>
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
@@ -146,15 +147,19 @@ abstract class PdfcraftAssets : DefaultTask() {
     fun copy() {
         val out = outputDir.get().asFile
         out.deleteRecursively()
+        val map = targets.get()
         for (file in files) {
-            val target = targets.get()[file.name] ?: continue
+            val target = map[file.absolutePath] ?: map[file.name] ?: continue
             val dest = File(out, target)
             dest.parentFile.mkdirs()
             val bytes = file.readBytes()
-            // Upstream FOXIT notice is UTF-16LE; rewrite .txt licences as UTF-8 so assets stay readable.
+            // Upstream FOXIT notice is UTF-16LE; rewrite text licences as UTF-8 so assets stay readable.
             val utf16Le = bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte()
             val utf16Be = bytes.size >= 2 && bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()
-            if (target.endsWith(".txt", ignoreCase = true) && (utf16Le || utf16Be)) {
+            val asText = !target.substringAfterLast('/').contains('.') ||
+                target.endsWith(".txt", ignoreCase = true) ||
+                target.substringAfterLast('/') in setOf("LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "LICENSE_FOXIT")
+            if (asText && (utf16Le || utf16Be)) {
                 val charset = if (utf16Le) Charsets.UTF_16LE else Charsets.UTF_16BE
                 val text = String(bytes, charset).removePrefix("\uFEFF")
                 dest.writeText(text, Charsets.UTF_8)
@@ -352,16 +357,26 @@ androidComponents {
             targets.set(map.mapKeys { (k, _) -> k.substringAfterLast('/') })
         }
         val licences = tasks.register<PdfcraftAssets>("pdfcraftLicences$name") {
-            // the Licences screen shows each (the Adobe CMaps' notice, from a crates.io crate, is a
-            // plain asset: app/src/main/assets/licences)
-            val map = mapOf(
+            // About ▸ Open-source licences: root dual-licence + NOTICE, ICU/hayro notices from the
+            // engine tree, plus fonts/icons/OCR/UniFFI texts. Adobe CMaps also ships as a plain
+            // asset under app/src/main/assets/licences.
+            val pairs = listOf(
+                File(cargoWorkspaceDir, "LICENSE-MIT") to "licences/LICENSE-MIT.txt",
+                File(cargoWorkspaceDir, "LICENSE-APACHE") to "licences/LICENSE-APACHE.txt",
+                File(cargoWorkspaceDir, "NOTICE") to "licences/NOTICE.txt",
+                File(cargoWorkspaceDir, "licenses/ICU4X-LICENSE.txt") to "licences/ICU4X-LICENSE.txt",
+                File(cargoWorkspaceDir, "licenses/pdf-backend/hayro/LICENSE-MIT") to "licences/hayro-LICENSE-MIT.txt",
+                File(cargoWorkspaceDir, "licenses/pdf-backend/hayro/LICENSE-APACHE") to "licences/hayro-LICENSE-APACHE.txt",
+                File(cargoWorkspaceDir, "licenses/pdf-backend/hayro-interpret/assets/CGATS_LICENSE.txt") to "licences/CGATS_LICENSE.txt",
+                File(assetsDir, "licenses/MPL-2.0.txt") to "licences/MPL-2.0.txt",
+                File(assetsDir, "licenses/CC-BY-SA-4.0.txt") to "licences/CC-BY-SA-4.0.txt",
                 File(assetsDir, "fonts/OFL-Inter.txt") to "licences/OFL-Inter.txt",
                 File(assetsDir, "icons/LICENSE-lucide.txt") to "licences/LICENSE-lucide.txt",
                 File(assetsDir, "fonts/OFL-DancingScript.txt") to "licences/OFL-DancingScript.txt",
                 File(assetsDir, "licenses/hayro-interpret/LICENSE_FOXIT") to "licences/LICENSE-foxit.txt",
             )
-            files.from(map.keys)
-            targets.set(map.mapKeys { (k, _) -> k.name })
+            files.from(pairs.map { it.first })
+            targets.set(pairs.associate { (src, dest) -> src.absolutePath to dest })
         }
         val icons = tasks.register<LucideIconsTask>("lucideIcons$name") {
             iconsDir.set(File(assetsDir, "icons"))
