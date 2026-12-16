@@ -32,7 +32,7 @@
     <string name="common_yesterday">Вчера</string>
 
     <!-- Shared: tool names -->
-    <string name="common_tool_edit_pdf">изменить pdf</string>
+    <string name="common_tool_edit_pdf">Изменить PDF</string>
     <string name="common_tool_read_aloud">Читать вслух</string>
     <string name="common_tool_read_document">Читать документ</string>
     <string name="common_tool_combine">Объединить файлы</string>
@@ -840,7 +840,7 @@
     <!-- ================================================================== -->
     <!-- Bottom toolbar: short tool names under the icons (keep them short; two lines at most; use \n for intentional breaks) -->
     <string name="toolbar_label_more">Ещё</string>
-    <string name="toolbar_label_edit">изменить pdf</string>
+    <string name="toolbar_label_edit">Изменить\nPDF</string>
     <string name="toolbar_label_fill_form">Заполнить\nформу</string>
     <string name="toolbar_label_export">Экспорт</string>
     <!-- Note: the Set password tool's short name on the toolbar -->
