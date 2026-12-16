@@ -181,11 +181,12 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
     LaunchedEffect(ctl.barsVisible) { if (!ctl.barsVisible) zoomButtons.hide() }
     val canvasLook = CanvasLook(background = c.desk, pageShadow = c.pageEdge, invert = ctl.nightMode)
 
-    BackHandler(enabled = ctl.searching || ctl.tool != ViewerTool.None || selection.selection != null) {
+    BackHandler(enabled = ctl.searching || ctl.tool != ViewerTool.None || ctl.formFillMode || selection.selection != null) {
         when {
             selection.selection != null -> selection.clear()
             ctl.searching -> closeSearch(doc)
-            else -> vm.leaveTool(doc)
+            ctl.tool != ViewerTool.None -> vm.leaveTool(doc)
+            ctl.formFillMode -> vm.leaveFormFill(doc)
         }
     }
 
@@ -250,7 +251,8 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                 }
             },
             overlay = {
-                if (ctl.tool == ViewerTool.None || ctl.tool == ViewerTool.FillSign) drawFieldTints(doc)
+                // blue field tints only in explicit form-fill mode (or Fill & Sign for flat marks)
+                if (ctl.formFillMode || ctl.tool == ViewerTool.FillSign) drawFieldTints(doc)
                 if (!doc.info.commentsHidden) drawNotes(doc, ctl.nightMode, vm.selectedComment?.takeIf { it.first === doc }?.second)
                 vm.selectedComment?.takeIf { it.first === doc }?.second?.let { drawCommentSelection(doc, it) }
                 vm.readAloud?.let { drawReadAloud(doc, it) }
@@ -372,16 +374,20 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                     } else {
                         val fa = vm.fieldActions
                         if (fa != null) FieldTopBar(fa) else ViewerTopBar(
-                            toolActive = ctl.tool != ViewerTool.None,
-                            doneIsCheck = ctl.tool != ViewerTool.Comment,
+                            toolActive = ctl.tool != ViewerTool.None || ctl.formFillMode,
+                            doneIsCheck = ctl.tool != ViewerTool.Comment || (ctl.formFillMode && ctl.tool == ViewerTool.None),
                             // while drawing, the strokes not yet added have their own undo and redo
                             canUndo = doc.localUndo?.canUndo?.invoke() ?: (doc.info.undo != null),
                             canRedo = doc.localUndo?.canRedo?.invoke() ?: (doc.info.redo != null),
-                            onBack = { if (ctl.tool != ViewerTool.None) vm.leaveTool(doc) else vm.closeDocument() },
+                            onBack = {
+                                when {
+                                    ctl.tool != ViewerTool.None -> vm.leaveTool(doc)
+                                    ctl.formFillMode -> vm.leaveFormFill(doc)
+                                    else -> vm.closeDocument()
+                                }
+                            },
                             onUndo = { vm.undo(doc) },
                             onRedo = { vm.redo(doc) },
-                            readingAloud = vm.readAloud != null,
-                            onReadAloud = { vm.readAloud?.stop() ?: vm.startReadAloud(doc) },
                             // Reading Mode has no search, as the reference's bar shows
                             onSearch = if (vm.readingMode) null else ({
                                 selection.clear()
@@ -391,9 +397,14 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                             onShare = { vm.share(doc) },
                             onMore = { ctl.sheet = if (ctl.sheet == ViewerSheet.More) ViewerSheet.None else ViewerSheet.More },
                             moreOpen = ctl.sheet == ViewerSheet.More,
-                            title = if (ctl.tool == ViewerTool.Edit) stringResource(R.string.common_tool_edit_pdf) else null,
+                            title = when {
+                                ctl.tool == ViewerTool.Edit -> stringResource(R.string.common_tool_edit_pdf)
+                                ctl.formFillMode && ctl.tool == ViewerTool.None -> stringResource(R.string.forms_fill_form)
+                                else -> null
+                            },
                             undoLabel = if (doc.localUndo != null) stringResource(R.string.viewer_undo_drawing) else doc.info.undo,
                             redoLabel = if (doc.localUndo != null) stringResource(R.string.viewer_undo_drawing) else doc.info.redo,
+                            readingAloud = vm.readAloud != null,
                         )
                 }
                 }
@@ -415,12 +426,18 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                             onTool = { vm.runQuickTool(doc, it) },
                             onMoreTools = { ctl.sheet = if (ctl.sheet == ViewerSheet.MoreTools) ViewerSheet.None else ViewerSheet.MoreTools },
                             moreToolsOpen = ctl.sheet == ViewerSheet.MoreTools,
-                            chips = listOf(
-                                QuickChip(stringResource(if (vm.isStarred(doc)) R.string.viewer_unstar_file else R.string.viewer_star_file), LucideIcons.Star, ToolHues.combine) { vm.toggleStar(doc) },
-                                QuickChip(stringResource(R.string.common_tool_read_aloud), LucideIcons.Headphones, ToolHues.read) { vm.startReadAloud(doc) },
-                                QuickChip(stringResource(R.string.common_tool_create_pdf), QuickTool.Create.icon, ToolHues.create) { vm.runQuickTool(doc, QuickTool.Create) },
-                                QuickChip(stringResource(R.string.common_tool_organize), QuickTool.Organize.icon, ToolHues.organize) { vm.runQuickTool(doc, QuickTool.Organize) },
-                            ),
+                            chips = buildList {
+                                add(QuickChip(stringResource(if (vm.isStarred(doc)) R.string.viewer_unstar_file else R.string.viewer_star_file), LucideIcons.Star, ToolHues.combine) { vm.toggleStar(doc) })
+                                // enter form-fill only when the PDF has fillable fields and we are still viewing
+                                if (!ctl.formFillMode && doc.hasFillableForm()) {
+                                    add(QuickChip(stringResource(R.string.forms_fill_form), LucideIcons.SquarePen, ToolHues.sign) { vm.enterFormFill(doc) })
+                                }
+                                if (ctl.formFillMode) {
+                                    add(QuickChip(stringResource(R.string.forms_done_filling), LucideIcons.Check, ToolHues.edit) { vm.leaveFormFill(doc) })
+                                }
+                                add(QuickChip(stringResource(R.string.common_tool_create_pdf), QuickTool.Create.icon, ToolHues.create) { vm.runQuickTool(doc, QuickTool.Create) })
+                                add(QuickChip(stringResource(R.string.common_tool_organize), QuickTool.Organize.icon, ToolHues.organize) { vm.runQuickTool(doc, QuickTool.Organize) })
+                            },
                             onExtraHeight = { quickExtraPx = it },
                         )
                     } else {

@@ -491,6 +491,28 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         doc.controller.tool = ViewerTool.None
     }
 
+    /** Turn on form-fill mode: blue field highlights and taps edit fields. */
+    fun enterFormFill(doc: OpenDocument) {
+        if (!doc.info.allowsFormFilling) {
+            tell(text(R.string.msg_tool_blocked_security))
+            return
+        }
+        if (!doc.hasFillableForm()) {
+            tell(text(R.string.forms_no_fillable_fields))
+            return
+        }
+        doc.controller.formFillMode = true
+        doc.controller.barsVisible = true
+        doc.controller.sheet = io.github.artcraftandroid.pdfcraft.ui.viewer.ViewerSheet.None
+    }
+
+    /** Back to read-only viewing: no field tints, taps no longer fill. */
+    fun leaveFormFill(doc: OpenDocument) {
+        fieldEdit = null
+        fieldActions = null
+        doc.controller.formFillMode = false
+    }
+
     /**
      * A tap at [at]: follow the link there, if any (a page of this document straight away, a
      * web address after asking). Returns whether there was one.
@@ -1914,6 +1936,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             w.page.toInt() == at.page && w.rect.size == 4 && at.x in w.rect[0]..w.rect[2] && at.y in w.rect[1]..w.rect[3]
         } ?: return false
         if (w.readOnly) return true
+        // viewing stays read-only until the user enters form-fill mode (Fill & Sign still handles its own taps)
+        if (!doc.controller.formFillMode && doc.controller.tool != io.github.artcraftandroid.pdfcraft.ui.viewer.ViewerTool.FillSign) {
+            return false
+        }
         if (!doc.info.allowsFormFilling) {
             tell(text(R.string.msg_tool_blocked_security))
             return true

@@ -42,6 +42,8 @@
     <!-- Shared: tool names -->
     <string name="common_tool_edit_pdf">Edit PDF</string>
     <string name="common_tool_read_aloud">Read aloud</string>
+    <!-- Note: More tools entry that starts reading the document aloud -->
+    <string name="common_tool_read_document">Read document</string>
     <string name="common_tool_combine">Combine files</string>
     <string name="common_tool_set_password">Set password</string>
     <string name="common_tool_organize">Organize pages</string>
@@ -841,11 +843,15 @@
     <!-- Customize toolbar: moving tools between the bottom toolbar and More tools -->
     <string name="toolbar_customize">Customize toolbar</string>
     <string name="toolbar_save">Save toolbar</string>
-    <!-- Note: %1$d is how many tools fit on the toolbar (6 to 8) -->
+    <!-- Note: %1$d is how many tools fit on the toolbar (always up to 6; More tools is a fixed 7th slot) -->
     <plurals name="toolbar_customize_hint">
-        <item quantity="one">Drag tools between the toolbar and More tools. The toolbar holds %1$d.</item>
-        <item quantity="other">Drag tools between the toolbar and More tools. The toolbar holds %1$d.</item>
+        <item quantity="one">Drag tools between the toolbar and More tools. The toolbar holds %1$d; More tools is always last.</item>
+        <item quantity="other">Drag tools between the toolbar and More tools. The toolbar holds %1$d; More tools is always last.</item>
     </plurals>
+    <!-- Note: Settings ▸ Preferences row that opens toolbar customization -->
+    <string name="home_section_toolbar">Toolbar</string>
+    <string name="home_customize_toolbar">Customize bottom toolbar</string>
+    <string name="home_customize_toolbar_body">Choose up to 6 tools for the viewer bar. More tools is always the last slot.</string>
     <!-- Note: heading over the tools that are on the bottom toolbar -->
     <string name="toolbar_section_toolbar">Toolbar</string>
     <!-- Note: spoken for a tool tile; %1$s is the tool's name -->
@@ -1015,7 +1021,10 @@
     <string name="fill_bigger">Bigger</string>
     <string name="fill_colour">Colour</string>
 
-    <!-- Form fields: the top bar while a field is filled in -->
+    <!-- Form fields: enter/exit fill mode, and the top bar while a field is filled in -->
+    <string name="forms_fill_form">Fill form</string>
+    <string name="forms_done_filling">Done filling</string>
+    <string name="forms_no_fillable_fields">This document has no fillable form fields.</string>
     <!-- Note: empties the field being filled in -->
     <string name="forms_reset">Reset</string>
     <string name="forms_previous_field">Previous field</string>

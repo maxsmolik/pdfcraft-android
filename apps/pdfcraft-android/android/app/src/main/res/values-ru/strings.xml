@@ -34,6 +34,7 @@
     <!-- Shared: tool names -->
     <string name="common_tool_edit_pdf">Редактировать PDF</string>
     <string name="common_tool_read_aloud">Читать вслух</string>
+    <string name="common_tool_read_document">Читать документ</string>
     <string name="common_tool_combine">Объединить файлы</string>
     <string name="common_tool_set_password">Задать пароль</string>
     <string name="common_tool_organize">Упорядочить страницы</string>
@@ -847,13 +848,16 @@
     <!-- Customize toolbar: moving tools between the bottom toolbar and More tools -->
     <string name="toolbar_customize">Настроить панель</string>
     <string name="toolbar_save">Сохранить панель</string>
-    <!-- Note: %1$d is how many tools fit on the toolbar (6 to 8) -->
+    <!-- Note: %1$d is how many tools fit on the toolbar (always up to 6; More tools is a fixed 7th slot) -->
     <plurals name="toolbar_customize_hint">
-        <item quantity="one">Перетаскивайте инструменты между панелью и «Ещё инструменты». На панели помещается %1$d.</item>
-        <item quantity="few">Перетаскивайте инструменты между панелью и «Ещё инструменты». На панели помещается %1$d.</item>
-        <item quantity="many">Перетаскивайте инструменты между панелью и «Ещё инструменты». На панели помещается %1$d.</item>
-        <item quantity="other">Перетаскивайте инструменты между панелью и «Ещё инструменты». На панели помещается %1$d.</item>
+        <item quantity="one">Перетаскивайте инструменты между панелью и «Ещё инструменты». На панели %1$d место; «Ещё инструменты» всегда последнее.</item>
+        <item quantity="few">Перетаскивайте инструменты между панелью и «Ещё инструменты». На панели %1$d места; «Ещё инструменты» всегда последнее.</item>
+        <item quantity="many">Перетаскивайте инструменты между панелью и «Ещё инструменты». На панели %1$d мест; «Ещё инструменты» всегда последнее.</item>
+        <item quantity="other">Перетаскивайте инструменты между панелью и «Ещё инструменты». На панели %1$d мест; «Ещё инструменты» всегда последнее.</item>
     </plurals>
+    <string name="home_section_toolbar">Панель инструментов</string>
+    <string name="home_customize_toolbar">Настроить нижнюю панель</string>
+    <string name="home_customize_toolbar_body">Выберите до 6 инструментов для панели в просмотрщике. «Ещё инструменты» всегда в последнем слоте.</string>
     <!-- Note: heading over the tools that are on the bottom toolbar -->
     <string name="toolbar_section_toolbar">Панель инструментов</string>
     <!-- Note: spoken for a tool tile; %1$s is the tool's name -->
@@ -1023,7 +1027,10 @@
     <string name="fill_bigger">Крупнее</string>
     <string name="fill_colour">Цвет</string>
 
-    <!-- Form fields: the top bar while a field is filled in -->
+    <!-- Form fields: enter/exit fill mode, and the top bar while a field is filled in -->
+    <string name="forms_fill_form">Заполнить форму</string>
+    <string name="forms_done_filling">Завершить заполнение</string>
+    <string name="forms_no_fillable_fields">В этом документе нет заполняемых полей формы.</string>
     <!-- Note: empties the field being filled in -->
     <string name="forms_reset">Сбросить</string>
     <string name="forms_previous_field">Предыдущее поле</string>

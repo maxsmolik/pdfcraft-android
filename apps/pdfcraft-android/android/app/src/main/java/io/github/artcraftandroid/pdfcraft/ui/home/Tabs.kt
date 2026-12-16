@@ -319,22 +319,40 @@ fun SearchTab(vm: AppViewModel) {
 fun SettingsScreen(vm: AppViewModel) {
     val c = pdfColors
     var page by remember { mutableStateOf("root") }
-    BackHandler { if (page == "root") vm.settingsOpen = false else page = "root" }
+    fun goBack() {
+        when (page) {
+            "root" -> vm.settingsOpen = false
+            "toolbar" -> page = "prefs"
+            else -> page = "root"
+        }
+    }
+    BackHandler { goBack() }
     Column(Modifier.fillMaxSize().background(c.surface).safeTopPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) {
-                BarIcon(LucideIcons.ArrowLeft, stringResource(R.string.common_back), { if (page == "root") vm.settingsOpen = false else page = "root" })
+                BarIcon(LucideIcons.ArrowLeft, stringResource(R.string.common_back), { goBack() })
             }
-            Text(stringResource(when (page) { "about" -> R.string.home_about_app; "prefs" -> R.string.home_preferences; "help" -> R.string.home_help_support; else -> R.string.home_settings }), color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(when (page) {
+                "about" -> R.string.home_about_app
+                "prefs" -> R.string.home_preferences
+                "help" -> R.string.home_help_support
+                "toolbar" -> R.string.toolbar_customize
+                else -> R.string.home_settings
+            }), color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         }
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        when (page) {
+            "toolbar" -> {
+                // CustomizeToolbar owns its own scroll/drag layout; keep it outside the prefs scroller
+                io.github.artcraftandroid.pdfcraft.ui.viewer.CustomizeToolbar(vm) { page = "prefs" }
+            }
+            else -> Column(Modifier.verticalScroll(rememberScrollState())) {
             when (page) {
                 "root" -> {
                     SheetRow(LucideIcons.Info, stringResource(R.string.home_about_app), { page = "about" }, chevron = true)
                     SheetRow(LucideIcons.Settings, stringResource(R.string.home_preferences), { page = "prefs" }, chevron = true)
                     SheetRow(LucideIcons.CircleHelp, stringResource(R.string.home_help_support), { page = "help" }, chevron = true)
                 }
-                "prefs" -> Preferences(vm)
+                "prefs" -> Preferences(vm) { page = "toolbar" }
                 "about" -> About(vm)
                 "help" -> {
                     val uri = LocalUriHandler.current
@@ -348,14 +366,19 @@ fun SettingsScreen(vm: AppViewModel) {
                     }
                 }
             }
+            }
         }
     }
 }
 
 @Composable
-private fun Preferences(vm: AppViewModel) {
+private fun Preferences(vm: AppViewModel, onCustomizeToolbar: () -> Unit) {
     val c = pdfColors
     var authorDialog by remember { mutableStateOf(false) }
+    Section(stringResource(R.string.home_section_toolbar))
+    SheetRow(LucideIcons.LayoutGrid, stringResource(R.string.home_customize_toolbar), onCustomizeToolbar, chevron = true)
+    Text(stringResource(R.string.home_customize_toolbar_body), color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp))
+    SheetDivider()
     Section(stringResource(R.string.home_section_notifications))
     Text(stringResource(R.string.home_no_notifications), color = c.textSecondary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
     SheetDivider()

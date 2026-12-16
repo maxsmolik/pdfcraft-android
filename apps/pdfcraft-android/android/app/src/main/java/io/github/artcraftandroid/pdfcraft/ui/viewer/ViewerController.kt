@@ -52,6 +52,12 @@ class ViewerController {
     var markup by mutableStateOf(TextMarkup.Highlight)
     var commentMode by mutableStateOf(CommentMode.Text)
 
+    /**
+     * Form-fill mode: blue field highlights and tapping fields to edit. Documents open with this
+     * off (read-only viewing); the user turns it on explicitly, then Done turns it off again.
+     */
+    var formFillMode by mutableStateOf(false)
+
     var sheet by mutableStateOf(ViewerSheet.None)
 
     /** Draw's Eraser is chosen instead of the pen (#57). */
@@ -80,8 +86,8 @@ class ViewerController {
     var previousPage by mutableStateOf<Int?>(null)
     var previousAt by mutableLongStateOf(0L)
 
-    /** Bars can't hide while a tool, search or sheet is up (as the reference's). */
-    val barsLocked: Boolean get() = tool != ViewerTool.None || searching || sheet != ViewerSheet.None
+    /** Bars can't hide while a tool, form-fill, search or sheet is up (as the reference's). */
+    val barsLocked: Boolean get() = tool != ViewerTool.None || formFillMode || searching || sheet != ViewerSheet.None
 
     fun toggleBars() {
         if (!barsLocked) barsVisible = !barsVisible

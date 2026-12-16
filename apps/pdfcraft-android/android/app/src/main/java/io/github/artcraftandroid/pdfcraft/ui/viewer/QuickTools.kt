@@ -87,7 +87,7 @@ enum class QuickTool(val id: String, @StringRes val label: Int, @StringRes val t
     Create("create", R.string.common_tool_create_pdf, R.string.common_tool_create_pdf, LucideIcons.FilePlus2, ToolHues.create),
     Text("text", R.string.toolbar_label_add_text, R.string.toolbar_tool_text, LucideIcons.Type, ToolHues.text),
     Scan("scan", R.string.common_tool_scan, R.string.common_tool_scan, LucideIcons.Camera, ToolHues.scan),
-    ReadAloud("readaloud", R.string.common_tool_read_aloud, R.string.common_tool_read_aloud, LucideIcons.Volume2, ToolHues.read);
+    ReadAloud("readaloud", R.string.common_tool_read_document, R.string.common_tool_read_document, LucideIcons.Volume2, ToolHues.read);
 
     companion object {
         /** The bar as it comes: the reference's default tools and order. */
@@ -97,35 +97,37 @@ enum class QuickTool(val id: String, @StringRes val label: Int, @StringRes val t
     }
 }
 
-/** How many tools fit on the bar beside More tools at a screen [widthDp] wide. */
-fun toolbarSlots(widthDp: Int): Int = when {
-    widthDp >= 768 -> 8
-    widthDp >= 460 -> 7
-    else -> 6
-}
+/**
+ * How many tools the user may put on the bar beside the fixed More tools slot.
+ * Always at most 6; the 7th slot is always More tools.
+ */
+fun toolbarSlots(@Suppress("UNUSED_PARAMETER") widthDp: Int): Int = QuickToolbarPrefs.MAX_BAR_SLOTS
 
 /** The bar's tools and More tools' order, as the user arranged them (kept in the app's preferences). */
 @Stable
 class QuickToolbarPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("quick_toolbar", Context.MODE_PRIVATE)
 
-    var bar by mutableStateOf(read("bar") ?: QuickTool.DEFAULT_BAR)
+    var bar by mutableStateOf((read("bar") ?: QuickTool.DEFAULT_BAR).take(MAX_BAR_SLOTS))
         private set
 
     /** More tools' order: every tool not on the bar. */
-    var grid by mutableStateOf(complete(read("grid").orEmpty(), bar))
+    var grid by mutableStateOf(complete(read("grid").orEmpty() + (read("bar")?.drop(MAX_BAR_SLOTS).orEmpty()), bar))
         private set
 
     private fun read(key: String): List<QuickTool>? =
         prefs.getString(key, null)?.let { csv -> csv.split(',').filter { it.isNotBlank() }.mapNotNull(QuickTool::of).distinct() }
 
     fun save(newBar: List<QuickTool>, newGrid: List<QuickTool>) {
-        bar = newBar.distinct()
+        bar = newBar.distinct().take(MAX_BAR_SLOTS)
         grid = complete(newGrid, bar)
         prefs.edit().putString("bar", bar.joinToString(",") { it.id }).putString("grid", grid.joinToString(",") { it.id }).apply()
     }
 
     companion object {
+        /** User-customizable bar slots; More tools is always an extra fixed slot after these. */
+        const val MAX_BAR_SLOTS = 6
+
         /** [order] without the bar's tools, followed by any tool it is missing. */
         fun complete(order: List<QuickTool>, bar: List<QuickTool>): List<QuickTool> {
             val g = order.filter { it !in bar }.distinct()

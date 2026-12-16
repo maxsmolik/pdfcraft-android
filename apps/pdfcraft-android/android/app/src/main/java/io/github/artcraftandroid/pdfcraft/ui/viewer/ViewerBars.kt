@@ -73,9 +73,9 @@ val TopBarHeight = 57.dp
 val BottomBarHeight = 70.dp
 
 /**
- * The top bar in plain viewing: back, a divider and the Read aloud switch, then Find, Share and
- * More. With a tool active the back arrow becomes a check mark (Done), the switch goes, and Undo
- * and Redo appear once there is something to undo.
+ * The top bar in plain viewing: back, then Find, Share and More. With a tool (or form-fill mode)
+ * active the back arrow becomes a check mark (Done), and Undo and Redo appear once there is
+ * something to undo. Read aloud is started from More tools, not from this bar.
  */
 @Composable
 fun ViewerTopBar(
@@ -86,17 +86,17 @@ fun ViewerTopBar(
     onBack: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    readingAloud: Boolean,
-    onReadAloud: () -> Unit,
     onSearch: (() -> Unit)?,
     onShare: () -> Unit,
     onMore: () -> Unit,
     moreOpen: Boolean,
-    /** A tool with its own title (Edit PDF): Done, the title and Undo only. */
+    /** A tool with its own title (Edit PDF / Fill form): Done, the title and Undo only. */
     title: String? = null,
     /** What Undo and Redo would take back or bring back, for their menu. */
     undoLabel: String? = null,
     redoLabel: String? = null,
+    /** While the Read aloud player is up, keep only Back (stop is on the player). */
+    readingAloud: Boolean = false,
 ) {
     val c = pdfColors
     Row(
@@ -120,14 +120,8 @@ fun ViewerTopBar(
             Spacer(Modifier.width(10.dp))
             return@Row
         }
-        if (!toolActive) {
-            BarDivider(height = 24.dp)
-            Spacer(Modifier.width(14.dp))
-            // with something to undo the reference shrinks the switch to a plain speaker button
-            if (canUndo && !readingAloud) BarIcon(LucideIcons.Volume2, stringResource(R.string.common_tool_read_aloud), onReadAloud) else ReadAloudSwitch(readingAloud, onReadAloud)
-        }
         Spacer(Modifier.weight(1f))
-        // while reading aloud the bar holds only back and the switch, as the reference's
+        // while reading aloud the bar holds only back; the player below stops and controls speech
         if (readingAloud && !toolActive) {
             Spacer(Modifier.width(10.dp))
             return@Row
@@ -174,28 +168,6 @@ fun UndoMenuButton(canUndo: Boolean, canRedo: Boolean, onUndo: () -> Unit, onRed
                 text = { Text(redoLabel?.let { stringResource(R.string.viewer_redo_named, it) } ?: stringResource(R.string.common_redo), color = c.text) }, enabled = canRedo,
                 leadingIcon = { Icon(LucideIcons.Redo2, null, tint = c.icon) }, onClick = { open = false; onRedo() },
             )
-        }
-    }
-}
-
-/** Read aloud as the reference shows it: a switch whose knob carries a speaker (crossed out while off). */
-@Composable
-private fun ReadAloudSwitch(on: Boolean, onToggle: () -> Unit) {
-    val c = pdfColors
-    val knob by androidx.compose.animation.core.animateDpAsState(if (on) 22.dp else 2.dp, label = "knob")
-    val track by androidx.compose.animation.animateColorAsState(if (on) c.switchOn else c.switchOff, label = "track")
-    val readAloud = stringResource(R.string.common_tool_read_aloud)
-    Box(
-        Modifier.size(width = 56.dp, height = 40.dp).clickable(role = Role.Switch, onClick = onToggle).semantics { contentDescription = readAloud },
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        Box(Modifier.size(width = 56.dp, height = 28.dp).background(track, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))) {
-            Box(
-                Modifier.offset(x = knob, y = 2.dp).size(width = 32.dp, height = 24.dp).background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(if (on) LucideIcons.Volume2 else LucideIcons.VolumeOff, null, tint = Color(0xFF222222), modifier = Modifier.size(16.dp))
-            }
         }
     }
 }

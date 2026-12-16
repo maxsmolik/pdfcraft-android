@@ -125,7 +125,13 @@ fun MoreSheet(vm: AppViewModel, doc: OpenDocument) {
                 stringResource(if (bookmarked) R.string.sheet_remove_bookmark else R.string.sheet_add_bookmark),
                 { close(); vm.toggleBookmark(doc) },
             )
-            SheetRow(LucideIcons.Volume2, stringResource(R.string.common_tool_read_aloud), { close(); vm.startReadAloud(doc) })
+            SheetRow(LucideIcons.Volume2, stringResource(R.string.common_tool_read_document), { close(); vm.startReadAloud(doc) })
+            if (!ctl.formFillMode && doc.hasFillableForm()) {
+                SheetRow(LucideIcons.SquarePen, stringResource(R.string.forms_fill_form), { close(); vm.enterFormFill(doc) })
+            }
+            if (ctl.formFillMode) {
+                SheetRow(LucideIcons.Check, stringResource(R.string.forms_done_filling), { close(); vm.leaveFormFill(doc) })
+            }
             SheetRow(LucideIcons.FilePenLine, stringResource(R.string.common_tool_edit_pdf), { close(); vm.enterTool(doc, ViewerTool.Edit) })
             GroupDivider()
             SheetRow(LucideIcons.FileOutput, stringResource(R.string.sheet_export_as), { close(); vm.openExport(doc) })
