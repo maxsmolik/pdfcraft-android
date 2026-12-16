@@ -456,8 +456,8 @@ private fun Preferences(vm: AppViewModel, onCustomizeToolbar: () -> Unit, onAbou
     }
 }
 
-/** PdfCraft for Android's own repository: its help, its issues and its source. */
-private const val APP_REPO = "https://github.com/artcraft-android/pdfcraft-android"
+/** PapiroForm Android source (Max's fork): help, issues, and About → Android. */
+private const val APP_REPO = "https://github.com/maxsmolik/pdfcraft-android"
 
 @Composable
 private fun Section(title: String) {
@@ -494,6 +494,7 @@ private fun About(vm: AppViewModel) {
     SheetDivider()
     SheetRow(null, stringResource(R.string.home_licences), { vm.showLicences = true })
     SheetRow(null, stringResource(R.string.home_engine), { uri.openUri("https://github.com/storytold/pdfcraft") })
+    SheetRow(null, stringResource(R.string.home_android), { uri.openUri(APP_REPO) })
     Text(
         stringResource(R.string.home_legal_notice),
         color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(20.dp), overflow = TextOverflow.Visible,
