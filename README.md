@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/app-icon/pdfcraft-1024.png" alt="PapiroForm" width="128">
+  <img src="docs/images/papiroform-icon.png" alt="PapiroForm" width="128">
 </p>
 
 <h1 align="center">PapiroForm</h1>
@@ -21,7 +21,7 @@
 
 <p align="center">
   Fork: <a href="https://github.com/maxsmolik/pdfcraft-android">maxsmolik/pdfcraft-android</a>
-  · branch <code>smcode-ru-identity</code>
+  · branch <code>main</code>
 </p>
 
 ---
