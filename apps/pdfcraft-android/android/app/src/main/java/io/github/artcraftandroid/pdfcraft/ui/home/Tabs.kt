@@ -470,18 +470,29 @@ private fun About(vm: AppViewModel) {
     val clipboard = LocalClipboardManager.current
     val uri = LocalUriHandler.current
     Section(stringResource(R.string.home_section_about))
-    val version = stringResource(R.string.home_version, vm.appVersion, io.github.artcraftandroid.pdfcraft.core.engineVersion())
+    val versionLine = stringResource(R.string.home_about_version, vm.appVersion)
+    val buildLine = stringResource(R.string.home_about_build, io.github.artcraftandroid.pdfcraft.BuildConfig.ANDROID_BUILD.toString())
+    val engineVer = runCatching { io.github.artcraftandroid.pdfcraft.core.engineVersion() }
+        .getOrElse { io.github.artcraftandroid.pdfcraft.BuildConfig.ENGINE_VERSION }
+    val engineLine = stringResource(R.string.home_about_engine, engineVer)
+    val aboutLines = "$versionLine\n$buildLine\n$engineLine"
     val copied = stringResource(R.string.home_version_copied)
-    Text(
-        version, color = c.text, fontSize = 16.sp,
+    Column(
         modifier = Modifier.fillMaxWidth()
-            .pointerInput(version) { detectTapGestures(onLongPress = { clipboard.setText(AnnotatedString(version)); vm.tell(copied) }) }
+            .pointerInput(aboutLines) {
+                detectTapGestures(onLongPress = {
+                    clipboard.setText(AnnotatedString(aboutLines))
+                    vm.tell(copied)
+                })
+            }
             .padding(horizontal = 20.dp, vertical = 12.dp),
-    )
+    ) {
+        Text(versionLine, color = c.text, fontSize = 16.sp)
+        Text(buildLine, color = c.text, fontSize = 16.sp, modifier = Modifier.padding(top = 4.dp))
+        Text(engineLine, color = c.text, fontSize = 16.sp, modifier = Modifier.padding(top = 4.dp))
+    }
     SheetDivider()
-    Section(stringResource(R.string.home_section_legal))
     SheetRow(null, stringResource(R.string.home_licences), { vm.showLicences = true })
-    SheetRow(null, stringResource(R.string.home_source_code), { uri.openUri(APP_REPO) })
     SheetRow(null, stringResource(R.string.home_engine), { uri.openUri("https://github.com/storytold/pdfcraft") })
     Text(
         stringResource(R.string.home_legal_notice),

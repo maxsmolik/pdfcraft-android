@@ -13,7 +13,8 @@ val rustAbis: List<String> =
     providers.gradleProperty("pdfcraft.abis").getOrElse("arm64-v8a,x86_64").split(',').map { it.trim() }.filter { it.isNotEmpty() }
 val minApi = 29
 
-// SMCode versioning: versionName = "<Cargo workspace.package.version> (<androidBuild>)",
+// SMCode versioning: versionName = pdfcraft.appVersion (marketing, e.g. 1.0);
+// engine semver stays in pdfcraft.version / Rust engineVersion(); About shows Version, Build, Engine separately.
 // versionCode = androidBuild * 10 + abiDigit (armeabi-v7a 1, arm64-v8a 2, x86_64 3; 0 for multi-ABI).
 // pdfcraft.androidBuild auto-increments on assembleRelease / bundleRelease / installRelease
 // unless -Ppdfcraft.skipBuildBump=true or -Ppdfcraft.androidBuild=N is set on the CLI.
@@ -25,6 +26,7 @@ fun isReleaseTask(): Boolean {
 }
 
 val pdfcraftVersion: String = providers.gradleProperty("pdfcraft.version").get()
+val appMarketingVersion: String = providers.gradleProperty("pdfcraft.appVersion").get()
 val androidBuild: Int = run {
     val fromCli = gradle.startParameter.projectProperties["pdfcraft.androidBuild"]
     val current = (fromCli ?: providers.gradleProperty("pdfcraft.androidBuild").orNull)
@@ -47,7 +49,7 @@ val androidBuild: Int = run {
     }
 }
 
-val appVersion: String = "$pdfcraftVersion ($androidBuild)"
+val appVersion: String = appMarketingVersion
 val appVersionCode: Int = androidBuild * 10 + when (rustAbis.singleOrNull()) {
     "armeabi-v7a" -> 1
     "arm64-v8a" -> 2
@@ -253,6 +255,8 @@ android {
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersion
+        buildConfigField("int", "ANDROID_BUILD", "$androidBuild")
+        buildConfigField("String", "ENGINE_VERSION", "\"$pdfcraftVersion\"")
         ndk { abiFilters.addAll(rustAbis) }
     }
 
@@ -293,6 +297,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     // the languages in res/values-* go into the manifest, so Android 13+ offers them under
     // App languages in the system settings (res/resources.properties names the default)

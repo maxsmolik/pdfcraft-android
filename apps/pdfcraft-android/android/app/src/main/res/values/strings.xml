@@ -204,7 +204,7 @@
     <string name="home_no_results_body">Check the spelling, or try a shorter name.</string>
 
     <!-- Settings -->
-    <string name="home_about_app">About PdfCraft</string>
+    <string name="home_about_app">About PapiroForm</string>
     <string name="home_preferences">Preferences</string>
     <string name="home_help_support">Help &amp; Support</string>
     <string name="home_help">Help</string>
@@ -247,9 +247,15 @@
     <string name="home_scan_folder_downloads">Downloads</string>
     <string name="home_scan_folder_reset">Save scans in Downloads</string>
 
-    <!-- Settings: About PdfCraft -->
-    <string name="home_section_about">About</string>
-    <!-- %1$s is the app's version, %2$s the engine's version -->
+    <!-- Settings: About PapiroForm -->
+    <string name="home_section_about">About the app</string>
+    <!-- %1$s: marketing versionName (e.g. 1.0) -->
+    <string name="home_about_version">Version: %1$s</string>
+    <!-- %1$s: androidBuild -->
+    <string name="home_about_build">Build: %1$s</string>
+    <!-- %1$s: PdfCraft engine version -->
+    <string name="home_about_engine">PdfCraft engine: %1$s</string>
+    <!-- Kept for older references; About uses the three lines above -->
     <string name="home_version">Version %1$s (engine %2$s)</string>
     <string name="home_version_copied">Version copied</string>
     <string name="home_section_legal">Legal</string>
@@ -258,7 +264,7 @@
     <string name="home_source_code">Source code</string>
     <string name="home_engine">PdfCraft engine</string>
     <!-- Keep the licence names (MIT, Apache-2.0) and the trademark notice -->
-    <string name="home_legal_notice">PdfCraft for Android is built on PdfCraft\'s Rust engine. MIT OR Apache-2.0. PdfCraft is not affiliated with Adobe; Acrobat is a trademark of Adobe Inc.</string>
+    <string name="home_legal_notice">Based on PdfCraft (Rust engine) and bearcraft-studios/pdfcraft-android. License: MIT or Apache-2.0.\nNot affiliated with Adobe; Acrobat is a trademark of Adobe Inc.</string>
 
     <!-- Tool screens: Compress PDF -->
     <string name="tools_compress_action">Compress</string>

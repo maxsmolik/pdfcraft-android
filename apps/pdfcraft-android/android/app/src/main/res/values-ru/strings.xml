@@ -201,7 +201,7 @@
     <string name="home_no_results_body">Проверьте написание или попробуйте более короткое имя.</string>
 
     <!-- Settings -->
-    <string name="home_about_app">О PdfCraft</string>
+    <string name="home_about_app">О PapiroForm</string>
     <string name="home_preferences">Настройки</string>
     <string name="home_help_support">Справка и поддержка</string>
     <string name="home_help">Справка</string>
@@ -244,9 +244,15 @@
     <string name="home_scan_folder_downloads">Загрузки</string>
     <string name="home_scan_folder_reset">Сохранять сканы в «Загрузки»</string>
 
-    <!-- Settings: About PdfCraft -->
+    <!-- Settings: About PapiroForm -->
     <string name="home_section_about">О приложении</string>
-    <!-- %1$s is the app's version, %2$s the engine's version -->
+    <!-- %1$s: marketing versionName (e.g. 1.0) -->
+    <string name="home_about_version">Версия: %1$s</string>
+    <!-- %1$s: androidBuild -->
+    <string name="home_about_build">Сборка: %1$s</string>
+    <!-- %1$s: PdfCraft engine version -->
+    <string name="home_about_engine">Движок PdfCraft: %1$s</string>
+    <!-- Kept for older references; About uses the three lines above -->
     <string name="home_version">Версия %1$s (движок %2$s)</string>
     <string name="home_version_copied">Версия скопирована</string>
     <string name="home_section_legal">Правовая информация</string>
@@ -255,7 +261,7 @@
     <string name="home_source_code">Исходный код</string>
     <string name="home_engine">Движок PdfCraft</string>
     <!-- Keep the licence names (MIT, Apache-2.0) and the trademark notice -->
-    <string name="home_legal_notice">PdfCraft для Android построен на движке PdfCraft на Rust. MIT OR Apache-2.0. PdfCraft не связан с Adobe; Acrobat — товарный знак Adobe Inc.</string>
+    <string name="home_legal_notice">На базе PdfCraft (движок на Rust) и bearcraft-studios/pdfcraft-android. Лицензия: MIT или Apache-2.0.\nНе связано с Adobe; Acrobat — товарный знак Adobe Inc.</string>
 
     <!-- Tool screens: Compress PDF -->
     <string name="tools_compress_action">Сжать</string>
