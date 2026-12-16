@@ -79,7 +79,7 @@ enum class QuickTool(val id: String, @StringRes val label: Int, @StringRes val t
     Draw("draw", R.string.common_tool_draw, R.string.common_tool_draw, LucideIcons.PenLine, ToolHues.sign),
     /** AcroForm fill mode: highlights existing fields; never invents new text boxes. */
     FillForm("fillform", R.string.toolbar_label_fill_form, R.string.toolbar_grid_fill_form, LucideIcons.SquarePen, ToolHues.sign),
-    FillSign("fillsign", R.string.toolbar_grid_fill_sign, R.string.toolbar_grid_fill_sign, LucideIcons.Signature, ToolHues.sign, subTools = true),
+    FillSign("fillsign", R.string.common_tool_fill_sign, R.string.common_tool_fill_sign, LucideIcons.Signature, ToolHues.sign, subTools = true),
     Export("export", R.string.toolbar_label_export, R.string.toolbar_grid_export, LucideIcons.FileOutput, ToolHues.export),
     Combine("combine", R.string.toolbar_label_combine, R.string.toolbar_grid_combine, LucideIcons.Combine, ToolHues.combine),
     Compress("compress", R.string.toolbar_label_compress, R.string.toolbar_grid_compress, LucideIcons.FileArchive, ToolHues.compress),
