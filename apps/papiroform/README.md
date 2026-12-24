@@ -10,8 +10,8 @@ rebranded and extended for SMCode. The engine itself is synced from
 [`scripts/sync-from-pdfcraft`](../../scripts/sync-from-pdfcraft.ps1) at the repo root
 (that script does **not** overwrite this `apps/papiroform` folder).
 
-Kotlin package namespace remains `io.github.artcraftandroid.pdfcraft` for less churn against
-upstream; only `applicationId` / product name are PapiroForm.
+Kotlin package namespace and `applicationId` are both `com.smcode.papiroform`.
+The Application class is `com.smcode.papiroform.PapiroFormApplication`.
 
 ## Layout
 
@@ -19,7 +19,7 @@ upstream; only `applicationId` / product name are PapiroForm.
 |---|---|
 | `src/lib.rs` | `pdfcraft-android` crate: `MobileSession` wraps `pdfcraft_automation::Automation` for UniFFI |
 | `src/tests.rs` | Host tests (`cargo test -p pdfcraft-android`) |
-| `uniffi.toml` | Kotlin package `io.github.artcraftandroid.pdfcraft.core` |
+| `uniffi.toml` | Kotlin package `com.smcode.papiroform.core` |
 | `bindgen/` | UniFFI bindgen pinned to the crate’s UniFFI release |
 | `android/` | Android Studio / Gradle project (Compose UI) |
 
@@ -77,7 +77,7 @@ Never commit keystores or passwords.
 
 ## How it works
 
-- **One session per process.** `PdfcraftApplication` loads the engine once; `AppViewModel` holds
+- **One session per process.** `PapiroFormApplication` loads the engine once; `AppViewModel` holds
   the open document.
 - **Files.** `content://` URIs are copied into app storage; saves write back when allowed, else
   Save a copy. Incremental saves keep prior signature revisions valid.

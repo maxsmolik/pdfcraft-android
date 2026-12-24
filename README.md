@@ -32,7 +32,7 @@
 |---|---|
 | **Product name** | PapiroForm |
 | **Play / store id** | `com.smcode.papiroform` |
-| **Kotlin package** | `io.github.artcraftandroid.pdfcraft` (unchanged from upstream layout) |
+| **Kotlin package** | `com.smcode.papiroform` (Application: `PapiroFormApplication`) |
 | **Engine** | PdfCraft (`crates/*`, UniFFI → Kotlin) from [storytold/pdfcraft](https://github.com/storytold/pdfcraft) |
 | **Android UI lineage** | [bearcraft-studios/pdfcraft-android](https://github.com/bearcraft-studios/pdfcraft-android) Compose app, with SMCode / PapiroForm branding and settings |
 

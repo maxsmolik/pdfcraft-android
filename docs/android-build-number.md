@@ -11,7 +11,7 @@
 | `pdfcraft.androidBuild` | Local counter in `gradle.properties` (About «Сборка») — **auto-bumps** |
 | `versionName` | `pdfcraft.appVersion` |
 | `versionCode` | `androidBuild * 10 + abiDigit` (`armeabi-v7a` 1, `arm64-v8a` 2, `x86_64` 3; `0` for multi-ABI) |
-| `applicationId` | `com.smcode.papiroform` (Kotlin namespace stays `io.github.artcraftandroid.pdfcraft`) |
+| `applicationId` | `com.smcode.papiroform` (Kotlin namespace `com.smcode.papiroform`) |
 
 ## Auto-bump
 
