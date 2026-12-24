@@ -274,6 +274,12 @@
     <string name="root_reading_mode_body">Nástroje pracují přímo se stránkou. Chcete-li použít tento nástroj, zvolte v Nastavení zobrazení Plynulé posouvání nebo Jedna stránka.</string>
     <string name="root_enter_password">Zadejte heslo</string>
     <string name="root_password_body">Soubor %1$s je chráněn. Pro otevření dokumentu zadejte heslo.</string>
+    <string name="root_licence_intro">Open-source knihovny a komponenty používané v aplikaci. Klepnutím na položku zobrazíte text licence.</string>
+    <string name="root_licence_uniffi">UniFFI</string>
+    <string name="root_licence_jna">JNA</string>
+    <string name="root_licence_android_stack">AndroidX, Jetpack Compose, Kotlin coroutines</string>
+    <string name="root_licence_uniffi_source_heading">Nabídka zdrojových kódů MPL</string>
+
     <string name="root_licence_pdfcraft">PdfCraft (engine a aplikace)</string>
     <string name="root_licence_pdfcraft_terms">MIT OR Apache-2.0, storytold a přispěvatelé</string>
     <string name="root_licence_lucide">Ikony Lucide</string>

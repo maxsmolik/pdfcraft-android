@@ -379,6 +379,12 @@
 
     <!-- Licenze open source -->
 
+    <string name="root_licence_intro">Librerie e componenti open source usati nell\'app. Tocca una voce per leggere il testo della licenza.</string>
+    <string name="root_licence_uniffi">UniFFI</string>
+    <string name="root_licence_jna">JNA</string>
+    <string name="root_licence_android_stack">AndroidX, Jetpack Compose, coroutine Kotlin</string>
+    <string name="root_licence_uniffi_source_heading">Offerta sorgenti MPL</string>
+
     <string name="root_licence_pdfcraft">PdfCraft (motore e app)</string>
     <string name="root_licence_pdfcraft_terms">MIT OR Apache-2.0, di storytold e collaboratori</string>
     <string name="root_licence_lucide">Icone Lucide</string>

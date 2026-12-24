@@ -396,6 +396,12 @@
     <!-- %1$s is the file name (shown in italics) -->
     <string name="root_password_body">Файл %1$s защищён. Введите пароль, чтобы открыть документ.</string>
 
+    <string name="root_licence_intro">Открытые библиотеки и компоненты, используемые в приложении. Нажмите на пункт, чтобы просмотреть текст лицензии.</string>
+    <string name="root_licence_uniffi">UniFFI</string>
+    <string name="root_licence_jna">JNA</string>
+    <string name="root_licence_android_stack">AndroidX, Jetpack Compose, Kotlin coroutines</string>
+    <string name="root_licence_uniffi_source_heading">Предложение исходников MPL</string>
+
     <!-- Open-source licences: the parts that are not names -->
     <string name="root_licence_pdfcraft">PdfCraft (движок и приложение)</string>
     <string name="root_licence_pdfcraft_terms">MIT OR Apache-2.0, storytold и участники</string>

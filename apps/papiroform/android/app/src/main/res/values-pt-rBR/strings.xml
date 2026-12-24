@@ -266,6 +266,12 @@
     <string name="root_reading_mode_body">As ferramentas atuam na própria página. Escolha Contínuo ou Página única em Configurações de visualização para usar este modo.</string>
     <string name="root_enter_password">Digite a senha</string>
     <string name="root_password_body">%1$s está protegido. Digite a senha para abrir o documento.</string>
+    <string name="root_licence_intro">Bibliotecas e componentes de código aberto usados no aplicativo. Toque em um item para ver o texto da licença.</string>
+    <string name="root_licence_uniffi">UniFFI</string>
+    <string name="root_licence_jna">JNA</string>
+    <string name="root_licence_android_stack">AndroidX, Jetpack Compose, corrotinas Kotlin</string>
+    <string name="root_licence_uniffi_source_heading">Oferta de código-fonte MPL</string>
+
     <string name="root_licence_pdfcraft">PdfCraft (mecanismo e app)</string>
     <string name="root_licence_pdfcraft_terms">MIT OR Apache-2.0, por storytold e colaboradores</string>
     <string name="root_licence_lucide">Ícones Lucide</string>

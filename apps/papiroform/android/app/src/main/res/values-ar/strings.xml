@@ -287,6 +287,12 @@
     <string name="root_reading_mode_body">تعمل الأدوات على الصفحة نفسها. اختر العرض المتواصل أو الصفحة الواحدة من إعدادات العرض لاستخدام هذه الأداة.</string>
     <string name="root_enter_password">أدخل كلمة المرور</string>
     <string name="root_password_body">الملف %1$s محمي. أدخل كلمة المرور لفتح المستند.</string>
+    <string name="root_licence_intro">مكتبات ومكوّنات مفتوحة المصدر مستخدمة في التطبيق. اضغط على عنصر لعرض نص الترخيص.</string>
+    <string name="root_licence_uniffi">UniFFI</string>
+    <string name="root_licence_jna">JNA</string>
+    <string name="root_licence_android_stack">AndroidX، Jetpack Compose، Kotlin coroutines</string>
+    <string name="root_licence_uniffi_source_heading">عرض مصدر MPL</string>
+
     <string name="root_licence_pdfcraft">PdfCraft (المحرك والتطبيق)</string>
     <string name="root_licence_pdfcraft_terms">MIT أو Apache-2.0، بواسطة storytold والمساهمين</string>
     <string name="root_licence_lucide">أيقونات Lucide</string>
